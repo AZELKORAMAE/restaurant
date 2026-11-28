@@ -11,7 +11,7 @@ function layout(title, body, cta) {
 <div style="background:#fff;border-radius:16px;padding:28px">
 <h1 style="font-size:22px;margin:0 0 16px">${esc(title)}</h1>
 ${body}
-${cta ? `<p style="margin:28px 0 8px"><a href="${esc(cta.url)}" style="background:#FFC244;color:#1a1a1a;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px;display:inline-block">${esc(cta.label)}</a></p>
+${cta ? `<p style="margin:28px 0 8px"><a href="${esc(cta.url)}" style="background:#a9daba;color:#1a1a1a;text-decoration:none;font-weight:700;padding:14px 22px;border-radius:12px;display:inline-block">${esc(cta.label)}</a></p>
 <p style="font-size:12px;color:#888;word-break:break-all">${esc(cta.url)}</p>` : ''}
 </div></div></body></html>`;
 }

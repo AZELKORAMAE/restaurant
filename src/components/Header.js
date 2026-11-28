@@ -40,7 +40,7 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                     {restaurant?.logo ? (
                         <img src={restaurant.logo} alt="" style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover', flexShrink: 0 }} />
                     ) : (
-                        <span style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--glovo-yellow)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                        <span style={{ width: 36, height: 36, borderRadius: '50%', background: 'var(--tabli-mint)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                             {(restaurant?.name || 'M')[0].toUpperCase()}
                         </span>
                     )}
@@ -48,7 +48,7 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                     {tableNumber && (
                         <span style={{
                             fontSize: '0.7rem',
-                            backgroundColor: 'var(--glovo-yellow)',
+                            backgroundColor: 'var(--tabli-mint)',
                             color: 'var(--glovo-dark)',
                             padding: '0.2rem 0.5rem',
                             borderRadius: '1rem',
@@ -68,6 +68,7 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                 }}>
                     <div style={{
                         position: 'relative',
+                        zIndex: showSuggestions ? 950 : 'auto',
                         display: 'flex',
                         alignItems: 'center',
                         flexGrow: 1,
@@ -76,7 +77,8 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                         <Search size={18} style={{ position: 'absolute', left: '10px', color: 'var(--glovo-gray)' }} />
                         <input
                             type="text"
-                            placeholder="Rechercher..."
+                            aria-label="Chercher un plat ou une collection"
+                            placeholder="Chercher un plat…"
                             value={searchQuery}
                             onChange={(e) => {
                                 setSearchQuery(e.target.value);
@@ -181,9 +183,10 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                     )}
 
                     <button
+                        aria-label={`Ouvrir le panier, ${cartCount} article(s)`}
                         onClick={onCartClick}
                         style={{
-                            backgroundColor: 'var(--glovo-yellow)',
+                            backgroundColor: 'var(--tabli-mint)',
                             padding: '0.6rem',
                             borderRadius: '50%',
                             display: 'flex',
@@ -273,7 +276,7 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                                 width: '64px',
                                 height: '64px',
                                 borderRadius: '50%',
-                                backgroundColor: !selectedCollection ? 'var(--glovo-yellow)' : '#f3f4f6',
+                                backgroundColor: !selectedCollection ? 'var(--tabli-mint)' : '#f3f4f6',
                                 display: 'flex',
                                 alignItems: 'center',
                                 justifyContent: 'center',
@@ -321,11 +324,11 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                                             objectFit: 'cover',
                                             transition: 'all 0.2s',
                                             boxShadow: isSelected ? '0 4px 15px rgba(0,0,0,0.15)' : '0 2px 8px rgba(0,0,0,0.05)',
-                                            border: isSelected ? '2px solid var(--glovo-yellow)' : 'none'
+                                            border: isSelected ? '2px solid var(--tabli-mint)' : 'none'
                                         }}
                                     />
                                 ) : (
-                                    <div className="collection-icon" style={{ width: '64px', height: '64px', borderRadius: '1rem', background: isSelected ? 'var(--glovo-yellow)' : '#f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: '1.3rem', border: isSelected ? '2px solid var(--glovo-yellow)' : 'none' }}>
+                                    <div className="collection-icon" style={{ width: '64px', height: '64px', borderRadius: '1rem', background: isSelected ? 'var(--tabli-mint)' : '#f3f4f6', display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 900, fontSize: '1.3rem', border: isSelected ? '2px solid var(--tabli-mint)' : 'none' }}>
                                         {cat.name[0]?.toUpperCase()}
                                     </div>
                                 )}

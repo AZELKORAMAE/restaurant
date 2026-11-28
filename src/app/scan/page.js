@@ -97,7 +97,7 @@ export default function ScanPage() {
                     {[[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => (
                         <span key={`${x}${y}`} style={{
                             position: 'absolute', width: 42, height: 42, [x ? 'right' : 'left']: -3, [y ? 'bottom' : 'top']: -3,
-                            borderColor: 'var(--glovo-yellow)', borderStyle: 'solid', borderWidth: 0,
+                            borderColor: 'var(--tabli-mint)', borderStyle: 'solid', borderWidth: 0,
                             [`border${y ? 'Bottom' : 'Top'}Width`]: 5, [`border${x ? 'Right' : 'Left'}Width`]: 5,
                             [`border${y ? 'Bottom' : 'Top'}${x ? 'Right' : 'Left'}Radius`]: '1.5rem',
                         }} />

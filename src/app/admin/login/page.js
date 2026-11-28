@@ -63,7 +63,7 @@ export default function AdminLogin() {
                 textAlign: 'center'
             }}>
                 <div style={{
-                    backgroundColor: 'var(--glovo-yellow)',
+                    backgroundColor: 'var(--tabli-mint)',
                     width: '60px',
                     height: '60px',
                     borderRadius: '50%',
@@ -93,15 +93,15 @@ export default function AdminLogin() {
                     )}
 
                     <div style={{ marginBottom: '1.2rem' }}>
-                        <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600, fontSize: '0.9rem' }}>Email Chef/Manager</label>
+                        <label htmlFor="login-email" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600, fontSize: '0.9rem' }}>Adresse e-mail</label>
                         <div style={{ position: 'relative' }}>
                             <Mail style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--glovo-gray)' }} size={18} />
                             <input
-                                type="email"
+                                id="login-email" name="email" autoComplete="username" type="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
-                                placeholder="azelkoramae@gmail.com"
+                                placeholder="vous@exemple.com"
                                 style={{
                                     width: '100%',
                                     padding: '0.8rem 0.8rem 0.8rem 2.5rem',
@@ -114,11 +114,11 @@ export default function AdminLogin() {
                     </div>
 
                     <div style={{ marginBottom: '2rem' }}>
-                        <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600, fontSize: '0.9rem' }}>Mot de Passe</label>
+                        <label htmlFor="login-password" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600, fontSize: '0.9rem' }}>Mot de Passe</label>
                         <div style={{ position: 'relative' }}>
                             <Lock style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--glovo-gray)' }} size={18} />
                             <input
-                                type="password"
+                                id="login-password" name="password" autoComplete="current-password" type="password"
                                 value={password}
                                 onChange={(e) => setPassword(e.target.value)}
                                 required

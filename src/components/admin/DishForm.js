@@ -162,8 +162,8 @@ export default function DishForm({ onSave, onCancel, collections = [], available
                         <div style={{ display: 'flex', gap: '0.7rem', flexWrap: 'wrap', alignItems: 'center' }}>
                             {formData.image ? (
                                 <div style={{ position: 'relative' }}>
-                                    <img src={formData.image} alt="" style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: '0.7rem', border: '3px solid var(--glovo-yellow)' }} />
-                                    <span style={{ position: 'absolute', bottom: 4, left: 4, fontSize: 10, background: 'var(--glovo-yellow)', padding: '1px 5px', borderRadius: 4, fontWeight: 800 }}>Principale</span>
+                                    <img src={formData.image} alt="" style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: '0.7rem', border: '3px solid var(--tabli-mint)' }} />
+                                    <span style={{ position: 'absolute', bottom: 4, left: 4, fontSize: 10, background: 'var(--tabli-mint)', padding: '1px 5px', borderRadius: 4, fontWeight: 800 }}>Principale</span>
                                     <X size={16} onClick={() => update({ image: formData.images[0] || '', images: formData.images.slice(1) })}
                                         style={{ position: 'absolute', top: -6, right: -6, background: 'red', color: 'white', borderRadius: '50%', cursor: 'pointer' }} />
                                 </div>
@@ -260,7 +260,7 @@ export default function DishForm({ onSave, onCancel, collections = [], available
                             {availableSupplements.map(s => (
                                 <label key={s._id} style={{
                                     display: 'flex', alignItems: 'center', gap: '0.5rem', padding: '0.5rem',
-                                    background: formData.supplements.includes(s._id) ? 'var(--glovo-yellow)' : 'transparent',
+                                    background: formData.supplements.includes(s._id) ? 'var(--tabli-mint)' : 'transparent',
                                     borderRadius: '0.4rem', border: '1px solid #ddd', cursor: 'pointer', fontSize: '0.9rem'
                                 }}>
                                     <input type="checkbox" checked={formData.supplements.includes(s._id)} onChange={() => toggleIn('supplements', s._id)} />

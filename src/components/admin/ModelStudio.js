@@ -334,7 +334,7 @@ export default function ModelStudio({ dishId, model3d, onClose, onApplied }) {
     return createPortal(
         <div style={{ position: 'fixed', inset: 0, zIndex: 3000, background: '#f6f2ea', display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.8rem 1rem', background: '#1a1a1a', color: 'white' }}>
-                <strong style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Sparkles size={18} color="#FFC244" /> Studio 3D</strong>
+                <strong style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Sparkles size={18} color="#a9daba" /> Studio 3D</strong>
                 <button type="button" onClick={onClose} aria-label="Fermer" style={{ color: 'white' }}><X size={24} /></button>
             </div>
             <div className="studio-body" style={{ flex: 1, display: 'flex', minHeight: 0 }}>

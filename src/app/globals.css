@@ -1,12 +1,12 @@
 :root {
-  --glovo-yellow: #FFC244;
-  --glovo-green: #00A082;
-  --glovo-dark: #1A1A1A;
-  --glovo-light: #FDFCFB;
+  --tabli-mint: #a9daba;
+  --glovo-green: #267352;
+  --glovo-dark: #203e32;
+  --glovo-light: #f6f8f3;
   --glovo-white: #FFFFFF;
-  --glovo-gray: #6B7280;
-  --accent-warm: #E64A19;
-  --accent-soft: #FFFAF0;
+  --glovo-gray: #54655b;
+  --accent-warm: #346a4b;
+  --accent-soft: #edf5ec;
 
   --font-main: var(--font-outfit), sans-serif;
   --font-serif: var(--font-playfair), serif;
@@ -84,8 +84,8 @@ button {
 
 /* Base UI Components */
 .btn-primary {
-  background-color: var(--glovo-yellow);
-  color: var(--glovo-dark);
+  background-color: var(--glovo-dark);
+  color: #fff;
   padding: 0.9rem 1.8rem;
   border-radius: var(--radius-xl);
   font-weight: 700;
@@ -93,13 +93,13 @@ button {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  box-shadow: 0 4px 14px 0 rgba(255, 194, 68, 0.39);
+  box-shadow: 0 4px 14px 0 rgba(32, 62, 50, 0.15);
 }
 
 .btn-primary:hover {
-  background-color: #fdb92d;
+  background-color: #305b48;
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(255, 194, 68, 0.23);
+  box-shadow: 0 6px 20px rgba(32, 62, 50, 0.23);
 }
 
 .btn-primary:active {
@@ -149,7 +149,7 @@ button {
 @keyframes spin-slow { to { transform: rotate(360deg); } }
 .spin-slow { animation: spin-slow 2.4s linear infinite; }
 @keyframes pulse-ring { 0% { transform: scale(0.9); opacity: 0.8; } 100% { transform: scale(1.4); opacity: 0; } }
-model-viewer::part(default-progress-bar) { background-color: var(--glovo-yellow); }
+model-viewer::part(default-progress-bar) { background-color: var(--tabli-mint); }
 
 /* Admin dashboard on phones: the sidebar becomes a scrollable top bar */
 @media (max-width: 900px) {
@@ -166,4 +166,37 @@ model-viewer::part(default-progress-bar) { background-color: var(--glovo-yellow)
   .studio-body { flex-direction: column; }
   .studio-body > div:first-child { flex: 0 0 52vh !important; }
   .studio-panel { width: 100% !important; border-left: none !important; flex: 1; }
+}
+
+/* Form controls retain the same readable size across restaurant and customer views. */
+input, select, textarea { font-family: inherit; accent-color: var(--glovo-green); }
+:where(a, button, summary, input, select, textarea):focus-visible {
+  outline: 3px solid #398361 !important;
+  outline-offset: 2px;
+}
+.entry-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.registration-extras { margin-bottom: 1.5rem; border-block: 1px solid #cfdbd0; }
+.registration-extras summary, .password-toggle { color: #285b42; font-weight: 600; cursor: pointer; padding-block: .75rem; }
+.password-toggle { text-decoration: underline; text-underline-offset: .2em; }
+.file-picker { max-width: 100%; }
+.menu-cover { padding: clamp(2rem,6vw,5rem) 1rem; background-size: cover; background-position: center; background-color: #203e32; color: white; }
+.menu-cover h1 { font-size: clamp(2.25rem,6vw,4rem); }
+.menu-cover p { max-width: 50ch; margin-top: .5rem; }
+.menu-details { display: flex; gap: .6rem; flex-wrap: wrap; }
+.menu-details span { margin-top: .75rem; background: #e2eee1; color: #203e32; border-radius: 2rem; padding: .25rem .8rem; }
+.menu-body { padding-block: 2rem 5rem; }
+.menu-collections h2, .menu-result { font-family: var(--font-main); font-size: 1.55rem; }
+.collection-strip { display: flex; gap: .75rem; overflow-x: auto; padding: .75rem .25rem; scroll-snap-type: x proximity; }
+.collection-strip button { flex: 0 0 6.3rem; padding: .5rem; color: #244b38; border-radius: 1rem; font: 600 .95rem/1.25 var(--font-main); scroll-snap-align: start; overflow-wrap: anywhere; }
+.collection-strip button[aria-pressed="true"] { background: #203e32; color: white; }
+.collection-art { width: 4.5rem; height: 4.5rem; margin: 0 auto .5rem; border-radius: 50%; background: #e8f1e4; color: #285c42; display: grid; place-items: center; overflow: hidden; }
+.collection-art img { width: 100%; height: 100%; object-fit: cover; }
+.collection-strip small { display: block; }
+.menu-result { margin: 1.5rem 0 1rem; }
+.menu-result small { font-size: 1rem; color: var(--glovo-gray); }
+.dish-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%,17rem),1fr)); gap: 1.25rem; }
+@media (max-width: 640px) {
+  .entry-grid { grid-template-columns: 1fr; }
+  input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea { font-size: max(16px,1rem) !important; }
+  .menu-body { padding-inline: 1rem; }
 }

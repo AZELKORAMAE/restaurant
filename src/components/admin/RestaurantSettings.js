@@ -56,7 +56,7 @@ export default function RestaurantSettings({ restaurant, dishes = [], onSaved })
                         <Upload size={14} /> {uploading === 'coverImage' ? '...' : 'Couverture'}
                         <input type="file" hidden accept="image/*" onChange={(e) => upload(e, 'coverImage')} />
                     </label>
-                    <label style={{ position: 'absolute', left: 14, bottom: 10, width: 64, height: 64, borderRadius: '50%', background: form.logo ? `center/cover url("${form.logo}")` : 'var(--glovo-yellow)', border: '3px solid white', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.65rem', fontWeight: 800 }}>
+                    <label style={{ position: 'absolute', left: 14, bottom: 10, width: 64, height: 64, borderRadius: '50%', background: form.logo ? `center/cover url("${form.logo}")` : 'var(--tabli-mint)', border: '3px solid white', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.65rem', fontWeight: 800 }}>
                         {!form.logo && (uploading === 'logo' ? '...' : 'LOGO')}
                         <input type="file" hidden accept="image/*" onChange={(e) => upload(e, 'logo')} />
                     </label>

@@ -194,7 +194,7 @@ export default function DishScanStudio({ onClose, onDone, initialPhotos = [], mi
                     <div style={{ fontWeight: 800 }}>Scanner le plat · {PASSES[pass].label}</div>
                     <div style={{ fontSize: '0.75rem', opacity: 0.75 }}>{PASSES[pass].hint}</div>
                 </div>
-                <div style={{ fontWeight: 800, fontSize: '0.9rem', color: total >= TARGET ? '#4ade80' : 'var(--glovo-yellow)' }}>{total}/{TARGET}</div>
+                <div style={{ fontWeight: 800, fontSize: '0.9rem', color: total >= TARGET ? '#4ade80' : 'var(--tabli-mint)' }}>{total}/{TARGET}</div>
             </div>
 
             {/* Viewfinder */}
@@ -212,7 +212,7 @@ export default function DishScanStudio({ onClose, onDone, initialPhotos = [], mi
                         const d = `M ${100 + r * Math.cos(a0)} ${100 + r * Math.sin(a0)} A ${r} ${r} 0 0 1 ${100 + r * Math.cos(a1)} ${100 + r * Math.sin(a1)}`;
                         const isCurrent = currentSegment === i;
                         return <path key={i} d={d} fill="none" strokeLinecap="round" strokeWidth={isCurrent ? 7 : 5}
-                            stroke={covered.has(i) ? '#4ade80' : isCurrent ? 'var(--glovo-yellow)' : 'rgba(255,255,255,0.28)'} />;
+                            stroke={covered.has(i) ? '#4ade80' : isCurrent ? 'var(--tabli-mint)' : 'rgba(255,255,255,0.28)'} />;
                     })}
                 </svg>
 
@@ -249,7 +249,7 @@ export default function DishScanStudio({ onClose, onDone, initialPhotos = [], mi
                         <p style={{ opacity: 0.75, marginBottom: '1.2rem', fontSize: '0.9rem' }}>30 secondes de préparation font toute la différence sur la table du client.</p>
                         {TIPS.map(([Icon, t, d]) => (
                             <div key={t} style={{ display: 'flex', gap: 12, marginBottom: '0.9rem' }}>
-                                <span style={{ width: 38, height: 38, borderRadius: 12, background: 'rgba(255,194,68,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon size={20} color="#FFC244" /></span>
+                                <span style={{ width: 38, height: 38, borderRadius: 12, background: 'rgba(87,153,113,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon size={20} color="#a9daba" /></span>
                                 <div><strong>{t}</strong><div style={{ fontSize: '0.85rem', opacity: 0.75 }}>{d}</div></div>
                             </div>
                         ))}
@@ -266,12 +266,12 @@ export default function DishScanStudio({ onClose, onDone, initialPhotos = [], mi
                         <Upload size={22} /> Importer
                         <input type="file" accept="image/*" multiple hidden onChange={importFiles} />
                     </label>
-                    <button type="button" onClick={() => setAutoMode((v) => !v)} disabled={!!error} style={{ color: autoMode ? 'var(--glovo-yellow)' : 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: '0.65rem', gap: 2 }}>
+                    <button type="button" onClick={() => setAutoMode((v) => !v)} disabled={!!error} style={{ color: autoMode ? 'var(--tabli-mint)' : 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: '0.65rem', gap: 2 }}>
                         <Timer size={22} /> {autoMode ? 'Auto ON' : 'Auto'}
                     </button>
                 </div>
 
-                <button type="button" onClick={capture} disabled={!!error} aria-label="Prendre la photo" style={{ width: 74, height: 74, borderRadius: '50%', border: '5px solid white', background: autoMode ? 'var(--glovo-yellow)' : 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
+                <button type="button" onClick={capture} disabled={!!error} aria-label="Prendre la photo" style={{ width: 74, height: 74, borderRadius: '50%', border: '5px solid white', background: autoMode ? 'var(--tabli-mint)' : 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
                     <Camera size={28} />
                 </button>
 

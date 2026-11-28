@@ -5,9 +5,11 @@ import { X, Save, Upload } from 'lucide-react';
 export default function CollectionForm({ onSave, onCancel, initialData = null }) {
     const [formData, setFormData] = useState(initialData ? {
         name: initialData.name,
+        isActive: initialData.isActive !== false,
         image: initialData.image
     } : {
         name: '',
+        isActive: true,
         image: ''
     });
 
@@ -15,7 +17,7 @@ export default function CollectionForm({ onSave, onCancel, initialData = null })
 
     // Reuse supplement assets for collections if needed, or provide common ones
     const stockIcons = [
-        { name: 'Pizza', path: '/images/assets/supplements/sauce-tomate.png' }, // Placeholder for pizza
+        { name: 'Sauces', path: '/images/assets/supplements/sauce-tomate.png' }, // Placeholder for pizza
         { name: 'Boissons', path: '/images/assets/supplements/coca-cola.png' },
         { name: 'Accompagnements', path: '/images/assets/supplements/frites.png' },
     ];
@@ -80,14 +82,14 @@ export default function CollectionForm({ onSave, onCancel, initialData = null })
             }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2rem' }}>
                     <h2 style={{ fontSize: '1.5rem', fontWeight: 700 }}>{initialData ? 'Modifier la Collection' : 'Nouvelle Collection'}</h2>
-                    <button onClick={onCancel}><X size={24} /></button>
+                    <button aria-label="Fermer" onClick={onCancel}><X size={24} /></button>
                 </div>
 
                 <form onSubmit={handleSubmit}>
                     <div style={{ marginBottom: '1.5rem' }}>
-                        <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600 }}>Nom de la Collection</label>
+                        <label htmlFor="collection-name" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600 }}>Nom de la Collection</label>
                         <input
-                            type="text"
+                            id="collection-name" name="name" type="text"
                             required
                             value={formData.name}
                             onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
@@ -105,7 +107,7 @@ export default function CollectionForm({ onSave, onCancel, initialData = null })
                                 <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'linear-gradient(to bottom, rgba(0,0,0,0.3), transparent)', pointerEvents: 'none' }} />
                                 <button
                                     type="button"
-                                    onClick={() => setFormData(prev => ({ ...prev, image: '' }))}
+                                    aria-label="Retirer l’image" onClick={() => setFormData(prev => ({ ...prev, image: '' }))}
                                     style={{ position: 'absolute', top: '0.8rem', right: '0.8rem', background: 'white', borderRadius: '50%', padding: '0.4rem', boxShadow: '0 4px 12px rgba(0,0,0,0.15)', cursor: 'pointer' }}
                                 >
                                     <X size={18} color="#ef4444" />
@@ -119,7 +121,7 @@ export default function CollectionForm({ onSave, onCancel, initialData = null })
                                         <button
                                             key={icon.path}
                                             type="button"
-                                            onClick={() => setFormData(prev => ({ ...prev, image: icon.path }))}
+                                            onClick={() => setFormData(prev => ({ ...prev, image: icon.path, name: prev.name || icon.name }))}
                                             style={{
                                                 padding: '0.5rem',
                                                 border: '1px solid #eee',
@@ -132,7 +134,7 @@ export default function CollectionForm({ onSave, onCancel, initialData = null })
                                             }}
                                         >
                                             <img src={icon.path} style={{ width: '30px', height: '30px', objectFit: 'contain' }} />
-                                            <span style={{ fontSize: '0.65rem' }}>{icon.name}</span>
+                                            <span style={{ fontSize: '0.85rem' }}>{icon.name}</span>
                                         </button>
                                     ))}
                                 </div>
@@ -151,8 +153,8 @@ export default function CollectionForm({ onSave, onCancel, initialData = null })
                                     transition: 'all 0.2s'
                                 }}>
                                     <Upload size={32} />
-                                    <span style={{ fontWeight: 600 }}>{uploading ? 'Upload en cours...' : 'Uploader une photo personnalisée'}</span>
-                                    <input type="file" hidden accept="image/*" onChange={handleFileUpload} disabled={uploading} />
+                                    <span style={{ fontWeight: 600 }}>{uploading ? 'Upload en cours...' : 'Importer une photo'}</span>
+                                    <input type="file" className="file-picker" accept="image/*" onChange={handleFileUpload} disabled={uploading} />
                                 </label>
                             </div>
                         )}

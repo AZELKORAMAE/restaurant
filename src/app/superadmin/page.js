@@ -335,7 +335,7 @@ export default function SuperAdminPage() {
                     <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                         {r.status === 'approved' && (
                             <>
-                                <button onClick={() => manage(r)} style={btn('var(--glovo-yellow)', '#1a1a1a')}><LayoutDashboard size={16} /> Gérer</button>
+                                <button onClick={() => manage(r)} style={btn('var(--tabli-mint)', '#1a1a1a')}><LayoutDashboard size={16} /> Gérer</button>
                                 <button onClick={() => setManaging(r)} style={btn('#1a1a1a')}><Crown size={16} /> Abonnement & accès</button>
                                 <button disabled={!!busy} onClick={() => act(r, 'send-access')} style={btn('#f3f4f6', '#1a1a1a')}><Send size={16} /> Envoyer l’accès</button>
                                 <button disabled={!!busy} onClick={() => act(r, 'suspend')} style={btn('#4b5563')}><PauseCircle size={16} /> Suspendre</button>
@@ -357,7 +357,7 @@ export default function SuperAdminPage() {
     return (
         <div className="admin-layout" style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f9fafb' }}>
             <aside className="admin-sidebar" style={{ width: '260px', backgroundColor: 'var(--glovo-dark)', color: 'white', padding: '2rem 1rem', display: 'flex', flexDirection: 'column' }}>
-                <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--glovo-yellow)', marginBottom: '3rem', padding: '0 1rem' }}>
+                <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--tabli-mint)', marginBottom: '3rem', padding: '0 1rem' }}>
                     ADMIN PANEL
                     <div style={{ fontSize: '0.75rem', color: '#9ca3af', fontWeight: 600, marginTop: 4 }}>Plateforme · tous les restaurants</div>
                 </div>
@@ -365,7 +365,7 @@ export default function SuperAdminPage() {
                     {NAV.map(([key, Icon, label, badge]) => (
                         <button key={key} onClick={() => setTab(key)} style={{
                             display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', borderRadius: '0.5rem', fontWeight: 600,
-                            color: tab === key ? 'var(--glovo-dark)' : 'white', backgroundColor: tab === key ? 'var(--glovo-yellow)' : 'transparent',
+                            color: tab === key ? 'var(--glovo-dark)' : 'white', backgroundColor: tab === key ? 'var(--tabli-mint)' : 'transparent',
                         }}>
                             <Icon size={20} /> {label}
                             {badge > 0 && <span style={{ marginLeft: 'auto', background: '#ef4444', color: 'white', borderRadius: '1rem', fontSize: '0.75rem', padding: '0 0.45rem', minWidth: 20, textAlign: 'center' }}>{badge}</span>}

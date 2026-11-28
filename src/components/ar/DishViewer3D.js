@@ -183,7 +183,7 @@ export default function DishViewer3D({ model3d, name, poster, height = 360, comp
                         <Box size={28} className="spin-slow" />
                         <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Préparation du plat en 3D…</span>
                         <div style={{ width: 140, height: 4, background: 'rgba(0,0,0,0.08)', borderRadius: 2 }}>
-                            <div style={{ width: `${Math.round(progress * 100)}%`, height: '100%', background: '#c8a45c', borderRadius: 2, transition: 'width 0.2s' }} />
+                            <div style={{ width: `${Math.round(progress * 100)}%`, height: '100%', background: '#74ad89', borderRadius: 2, transition: 'width 0.2s' }} />
                         </div>
                     </div>
                 )}

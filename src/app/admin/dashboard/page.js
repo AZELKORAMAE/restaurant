@@ -523,7 +523,7 @@ export default function AdminDashboard() {
                 <div style={{
                     fontSize: '1.2rem',
                     fontWeight: 900,
-                    color: 'var(--glovo-yellow)',
+                    color: 'var(--tabli-mint)',
                     marginBottom: '3rem',
                     padding: '0 1rem'
                 }}>
@@ -545,7 +545,7 @@ export default function AdminDashboard() {
                             padding: '1rem',
                             borderRadius: '0.5rem',
                             color: activeTab === 'orders' ? 'var(--glovo-dark)' : 'white',
-                            backgroundColor: activeTab === 'orders' ? 'var(--glovo-yellow)' : 'transparent',
+                            backgroundColor: activeTab === 'orders' ? 'var(--tabli-mint)' : 'transparent',
                             fontWeight: 600
                         }}
                     >
@@ -567,7 +567,7 @@ export default function AdminDashboard() {
                             padding: '1rem',
                             borderRadius: '0.5rem',
                             color: activeTab === 'dishes' ? 'var(--glovo-dark)' : 'white',
-                            backgroundColor: activeTab === 'dishes' ? 'var(--glovo-yellow)' : 'transparent',
+                            backgroundColor: activeTab === 'dishes' ? 'var(--tabli-mint)' : 'transparent',
                             fontWeight: 600
                         }}
                     >
@@ -584,7 +584,7 @@ export default function AdminDashboard() {
                             padding: '1rem',
                             borderRadius: '0.5rem',
                             color: activeTab === 'collections' ? 'var(--glovo-dark)' : 'white',
-                            backgroundColor: activeTab === 'collections' ? 'var(--glovo-yellow)' : 'transparent',
+                            backgroundColor: activeTab === 'collections' ? 'var(--tabli-mint)' : 'transparent',
                             fontWeight: 600
                         }}
                     >
@@ -601,7 +601,7 @@ export default function AdminDashboard() {
                             padding: '1rem',
                             borderRadius: '0.5rem',
                             color: activeTab === 'supplements' ? 'var(--glovo-dark)' : 'white',
-                            backgroundColor: activeTab === 'supplements' ? 'var(--glovo-yellow)' : 'transparent',
+                            backgroundColor: activeTab === 'supplements' ? 'var(--tabli-mint)' : 'transparent',
                             fontWeight: 600
                         }}
                     >
@@ -618,7 +618,7 @@ export default function AdminDashboard() {
                             padding: '1rem',
                             borderRadius: '0.5rem',
                             color: activeTab === 'tables' ? 'var(--glovo-dark)' : 'white',
-                            backgroundColor: activeTab === 'tables' ? 'var(--glovo-yellow)' : 'transparent',
+                            backgroundColor: activeTab === 'tables' ? 'var(--tabli-mint)' : 'transparent',
                             fontWeight: 600
                         }}
                     >
@@ -635,7 +635,7 @@ export default function AdminDashboard() {
                             padding: '1rem',
                             borderRadius: '0.5rem',
                             color: activeTab === 'restaurant' ? 'var(--glovo-dark)' : 'white',
-                            backgroundColor: activeTab === 'restaurant' ? 'var(--glovo-yellow)' : 'transparent',
+                            backgroundColor: activeTab === 'restaurant' ? 'var(--tabli-mint)' : 'transparent',
                             fontWeight: 600
                         }}
                     >
@@ -651,7 +651,7 @@ export default function AdminDashboard() {
                             padding: '1rem',
                             borderRadius: '0.5rem',
                             color: activeTab === 'subscription' ? 'var(--glovo-dark)' : 'white',
-                            backgroundColor: activeTab === 'subscription' ? 'var(--glovo-yellow)' : 'transparent',
+                            backgroundColor: activeTab === 'subscription' ? 'var(--tabli-mint)' : 'transparent',
                             fontWeight: 600
                         }}
                     >
@@ -668,7 +668,7 @@ export default function AdminDashboard() {
                             padding: '1rem',
                             borderRadius: '0.5rem',
                             color: activeTab === 'finance' ? 'var(--glovo-dark)' : 'white',
-                            backgroundColor: activeTab === 'finance' ? 'var(--glovo-yellow)' : 'transparent',
+                            backgroundColor: activeTab === 'finance' ? 'var(--tabli-mint)' : 'transparent',
                             fontWeight: 600
                         }}
                     >
@@ -697,9 +697,9 @@ export default function AdminDashboard() {
             <main className="admin-main" style={{ flexGrow: 1, padding: '2rem', minWidth: 0 }}>
                 {actingAdmin && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', flexWrap: 'wrap', background: '#1a1a1a', color: 'white', padding: '0.8rem 1rem', borderRadius: '1rem', marginBottom: '1.2rem' }}>
-                        <ShieldCheck size={20} color="var(--glovo-yellow)" />
+                        <ShieldCheck size={20} color="var(--tabli-mint)" />
                         <span style={{ flex: 1 }}>Mode administrateur : vous gérez <strong>{restaurant?.name}</strong> avec l’interface du gérant.</span>
-                        <button onClick={leaveAdminMode} style={{ background: 'var(--glovo-yellow)', color: '#1a1a1a', fontWeight: 800, padding: '0.5rem 1rem', borderRadius: '0.7rem' }}>Retour à l’administration</button>
+                        <button onClick={leaveAdminMode} style={{ background: 'var(--tabli-mint)', color: '#1a1a1a', fontWeight: 800, padding: '0.5rem 1rem', borderRadius: '0.7rem' }}>Retour à l’administration</button>
                     </div>
                 )}
                 {access?.subscription?.warn && !actingAdmin && activeTab !== 'subscription' && (
@@ -784,7 +784,7 @@ export default function AdminDashboard() {
                                                     <div style={{ fontWeight: 600 }}>{order.customerInfo?.name || 'Client Express'}</div>
                                                     {order.tableNumber && (
                                                         <span style={{
-                                                            backgroundColor: 'var(--glovo-yellow)',
+                                                            backgroundColor: 'var(--tabli-mint)',
                                                             color: 'var(--glovo-dark)',
                                                             padding: '0.2rem 0.5rem',
                                                             borderRadius: '0.5rem',
@@ -872,7 +872,7 @@ export default function AdminDashboard() {
                                             <div style={{
                                                 marginTop: '1rem',
                                                 padding: '1rem',
-                                                backgroundColor: 'var(--glovo-yellow)',
+                                                backgroundColor: 'var(--tabli-mint)',
                                                 borderRadius: '1rem',
                                                 textAlign: 'center',
                                                 fontWeight: 900,
@@ -1074,7 +1074,7 @@ export default function AdminDashboard() {
                                             borderRadius: '0.8rem',
                                             textTransform: 'capitalize',
                                             fontWeight: 600,
-                                            backgroundColor: financeFilter === period ? 'var(--glovo-yellow)' : '#f3f4f6',
+                                            backgroundColor: financeFilter === period ? 'var(--tabli-mint)' : '#f3f4f6',
                                             color: financeFilter === period ? 'var(--glovo-dark)' : '#6b7280',
                                             transition: 'all 0.2s',
                                             fontSize: '0.9rem'
@@ -1124,10 +1124,10 @@ export default function AdminDashboard() {
                                 <div style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.5rem' }}>{financeData.expenses.length} dépenses</div>
                             </div>
 
-                            <div className="card" style={{ padding: '1.5rem', borderLeft: '4px solid var(--glovo-yellow)' }}>
+                            <div className="card" style={{ padding: '1.5rem', borderLeft: '4px solid var(--tabli-mint)' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
                                     <span style={{ color: '#6b7280', fontSize: '0.9rem', fontWeight: 600 }}>C.A Net (Profit)</span>
-                                    <Wallet style={{ color: 'var(--glovo-yellow)' }} size={20} />
+                                    <Wallet style={{ color: 'var(--tabli-mint)' }} size={20} />
                                 </div>
                                 <div style={{ fontSize: '1.8rem', fontWeight: 900 }}>{financeData.profit.toFixed(2)}DH</div>
                                 <div style={{ fontSize: '0.8rem', opacity: 0.8, marginTop: '0.5rem', color: financeData.profit >= 0 ? '#10b981' : '#ef4444' }}>
@@ -1213,7 +1213,7 @@ export default function AdminDashboard() {
                                     <div style={{ display: 'flex', gap: '0.5rem' }}>
                                         <button
                                             onClick={() => handlePrintQR(table.number)}
-                                            style={{ flex: 1, padding: '0.5rem', background: 'var(--glovo-yellow)', fontWeight: 700, borderRadius: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
+                                            style={{ flex: 1, padding: '0.5rem', background: 'var(--tabli-mint)', fontWeight: 700, borderRadius: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
                                         >
                                             <Printer size={16} /> Imprimer
                                         </button>

@@ -109,18 +109,18 @@ export default function SubscriptionPanel({ onChanged }) {
                     {data.plans.map((p) => (
                         <button key={p.key} type="button" onClick={() => setPlan(p.key)} className="card" style={{
                             padding: '1.3rem', textAlign: 'left', cursor: 'pointer',
-                            border: plan === p.key ? `2px solid ${p.key === 'premium' ? '#FFC244' : 'var(--glovo-dark)'}` : '2px solid transparent',
+                            border: plan === p.key ? `2px solid ${p.key === 'premium' ? '#a9daba' : 'var(--glovo-dark)'}` : '2px solid transparent',
                             background: p.key === 'premium' ? 'linear-gradient(160deg,#1a1a1a,#3a2d14)' : 'white',
                             color: p.key === 'premium' ? 'white' : 'var(--glovo-dark)',
                         }}>
                             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                                 <strong style={{ fontSize: '1.1rem' }}>{p.name}</strong>
-                                {data.plan === p.key && <span style={{ fontSize: '0.7rem', fontWeight: 800, background: 'var(--glovo-yellow)', color: '#1a1a1a', padding: '0.15rem 0.5rem', borderRadius: '1rem' }}>Actuelle</span>}
+                                {data.plan === p.key && <span style={{ fontSize: '0.7rem', fontWeight: 800, background: 'var(--tabli-mint)', color: '#1a1a1a', padding: '0.15rem 0.5rem', borderRadius: '1rem' }}>Actuelle</span>}
                             </div>
                             <div style={{ fontSize: '0.8rem', opacity: 0.75, margin: '4px 0 10px' }}>{p.tagline}</div>
                             <div style={{ fontSize: '1.7rem', fontWeight: 900 }}>{p.monthlyPrice} {cur}<span style={{ fontSize: '0.85rem', fontWeight: 600, opacity: 0.7 }}> / mois</span></div>
                             <ul style={{ listStyle: 'none', marginTop: 10, display: 'grid', gap: 4, fontSize: '0.85rem' }}>
-                                {p.perks.map((perk) => <li key={perk} style={{ display: 'flex', gap: 6 }}><Check size={15} color={p.key === 'premium' ? '#FFC244' : '#10b981'} style={{ flexShrink: 0, marginTop: 3 }} />{perk}</li>)}
+                                {p.perks.map((perk) => <li key={perk} style={{ display: 'flex', gap: 6 }}><Check size={15} color={p.key === 'premium' ? '#a9daba' : '#10b981'} style={{ flexShrink: 0, marginTop: 3 }} />{perk}</li>)}
                             </ul>
                         </button>
                     ))}

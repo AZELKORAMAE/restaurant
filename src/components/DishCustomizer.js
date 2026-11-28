@@ -188,7 +188,7 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
                                     style={{
                                         padding: '0.8rem 1.2rem',
                                         borderRadius: '1rem',
-                                        border: `2px solid ${selectedSize === null ? 'var(--glovo-yellow)' : '#eee'}`,
+                                        border: `2px solid ${selectedSize === null ? 'var(--tabli-mint)' : '#eee'}`,
                                         background: selectedSize === null ? 'var(--accent-soft)' : 'white',
                                         fontWeight: 700
                                     }}
@@ -202,7 +202,7 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
                                         style={{
                                             padding: '0.8rem 1.2rem',
                                             borderRadius: '1rem',
-                                            border: `2px solid ${selectedSize === index ? 'var(--glovo-yellow)' : '#eee'}`,
+                                            border: `2px solid ${selectedSize === index ? 'var(--tabli-mint)' : '#eee'}`,
                                             background: selectedSize === index ? 'var(--accent-soft)' : 'white',
                                             fontWeight: 700
                                         }}

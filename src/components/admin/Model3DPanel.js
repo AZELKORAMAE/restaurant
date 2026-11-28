@@ -165,7 +165,7 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, fe
                     <div style={{ flex: 1 }}>
                         <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{m.provider === 'kiri' ? 'Photogrammétrie en cours' : 'Reconstruction 3D en cours'}… {m.progress ? `${m.progress}%` : ''}</div>
                         <div style={{ height: 6, background: '#eee', borderRadius: 3, marginTop: 6 }}>
-                            <div style={{ height: '100%', width: `${m.progress || 3}%`, background: '#b8892f', borderRadius: 3, transition: 'width 0.5s' }} />
+                            <div style={{ height: '100%', width: `${m.progress || 3}%`, background: '#42775b', borderRadius: 3, transition: 'width 0.5s' }} />
                         </div>
                         <div style={{ fontSize: '0.75rem', color: 'var(--glovo-gray)', marginTop: 4 }}>{m.provider === 'kiri' ? 'Comptez 10 à 30 minutes' : 'Comptez 2 à 5 minutes'}. Vous pouvez fermer cette fenêtre, le résultat apparaîtra ici.</div>
                     </div>
@@ -185,7 +185,7 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, fe
             {/* Guide */}
             <div style={{ ...card, marginBottom: '0.8rem', border: '1px solid #ead9b8' }}>
                 <button type="button" onClick={() => setTipsOpen((v) => !v)} style={{ display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', fontWeight: 800, fontSize: '0.9rem' }}>
-                    <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Sparkles size={16} color="#b8892f" /> Guide pour un rendu « vitrine »</span>
+                    <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Sparkles size={16} color="#42775b" /> Guide pour un rendu « vitrine »</span>
                     {tipsOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
                 </button>
                 {tipsOpen && (
@@ -203,7 +203,7 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, fe
                         Capture guidée en 3 hauteurs avec contrôle de netteté. {features.photogrammetry ? `${minPhotos} photos minimum pour la photogrammétrie (idéal : 40 à 60).` : ''}
                     </p>
                     <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                        <button type="button" onClick={() => setCaptureOpen(true)} style={btn('var(--glovo-yellow)')}><ScanLine size={18} /> {m.captureImages?.length ? 'Compléter le scan' : 'Lancer le scan'}</button>
+                        <button type="button" onClick={() => setCaptureOpen(true)} style={btn('var(--tabli-mint)')}><ScanLine size={18} /> {m.captureImages?.length ? 'Compléter le scan' : 'Lancer le scan'}</button>
                         {m.captureImages?.length > 0 && (
                             <>
                                 <span style={{ fontSize: '0.8rem', fontWeight: 700, color: enoughPhotos ? '#166534' : '#92400e' }}>{m.captureImages.length} photos{features.photogrammetry && !enoughPhotos ? ` (min. ${minPhotos})` : ''}</span>
@@ -229,7 +229,7 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, fe
                                 </p>
                             ) : (
                                 <button type="button" onClick={autoScan} disabled={busy === 'auto' || m.status === 'processing' || (features.photogrammetry && !enoughPhotos)} style={btn('linear-gradient(135deg,#1a1a1a,#4a3a1e)', 'white')}>
-                                    <Sparkles size={18} color="#FFC244" /> {busy === 'auto' ? 'Envoi des photos…' : features.photogrammetry ? 'Créer le scan 3D (photogrammétrie 4K)' : 'Créer le modèle 3D'}
+                                    <Sparkles size={18} color="#a9daba" /> {busy === 'auto' ? 'Envoi des photos…' : features.photogrammetry ? 'Créer le scan 3D (photogrammétrie 4K)' : 'Créer le modèle 3D'}
                                 </button>
                             )}
                         </div>

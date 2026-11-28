@@ -75,7 +75,7 @@ export default function ExpenseForm({ onSave, onCancel }) {
                             type="submit"
                             style={{
                                 flex: 2,
-                                backgroundColor: 'var(--glovo-yellow)',
+                                backgroundColor: 'var(--tabli-mint)',
                                 padding: '1rem',
                                 borderRadius: '0.8rem',
                                 fontWeight: 700,
