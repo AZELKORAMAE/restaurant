@@ -2,6 +2,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Box, Smartphone, Ruler, Move3d } from 'lucide-react';
 
+import FixedTableAR from './FixedTableAR';
+
 let loader;
 const loadModelViewer = () => (loader ||= import('@google/model-viewer'));
 
@@ -14,6 +16,7 @@ const fmtCm = (v) => `${Math.round(v * 10) / 10}`.replace('.', ',');
  * - "Dimensions" overlays width / depth / height lines in centimetres, like product pages.
  */
 export default function DishViewer3D({ model3d, name, poster, height = 360, compact = false, autoRotate = true }) {
+    const [fixedAR, setFixedAR] = useState(false);
     const ref = useRef(null);
     const svgRef = useRef(null);
     const [ready, setReady] = useState(false);
@@ -27,6 +30,7 @@ export default function DishViewer3D({ model3d, name, poster, height = 360, comp
 
     useEffect(() => {
         let alive = true;
+        navigator.xr?.isSessionSupported('immersive-ar').then(supported => { if (alive) setFixedAR(supported); }).catch(() => {});
         loadModelViewer().then(() => alive && setReady(true));
         return () => { alive = false; };
     }, []);
@@ -129,7 +133,6 @@ export default function DishViewer3D({ model3d, name, poster, height = 360, comp
                     <model-viewer
                         ref={ref}
                         src={model3d.glb}
-                        ios-src={model3d.usdz || undefined}
                         poster={model3d.poster || poster || undefined}
                         alt={`Modèle 3D : ${name}`}
                         camera-controls=""
@@ -147,8 +150,8 @@ export default function DishViewer3D({ model3d, name, poster, height = 360, comp
                         environment-image="neutral"
                         interaction-prompt="auto"
                         // React 19 passe les props aux éléments personnalisés comme propriétés : ar="" vaudrait false
-                        ar={true}
-                        ar-modes="webxr scene-viewer quick-look"
+                        ar={!fixedAR}
+                        ar-modes="scene-viewer quick-look"
                         ar-placement="floor"
                         ar-scale="fixed"
                         xr-environment=""
@@ -178,6 +181,8 @@ export default function DishViewer3D({ model3d, name, poster, height = 360, comp
                     </model-viewer>
                 )}
 
+                {loaded && fixedAR && <FixedTableAR src={model3d.glb} />}
+
                 {!loaded && (
                     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.7rem', color: '#6b6358', pointerEvents: 'none' }}>
                         <Box size={28} className="spin-slow" />
@@ -196,7 +201,7 @@ export default function DishViewer3D({ model3d, name, poster, height = 360, comp
 
                 {loaded && dims && (
                     <button type="button" onClick={() => setShowDims((v) => !v)} aria-pressed={showDims} style={{
-                        position: 'absolute', right: '0.8rem', bottom: compact || arSupported === false ? '0.8rem' : '4.8rem', display: 'flex', alignItems: 'center', gap: 5,
+                        position: 'absolute', right: '0.8rem', bottom: compact || (!fixedAR && arSupported === false) ? '0.8rem' : '4.8rem', display: 'flex', alignItems: 'center', gap: 5,
                         background: showDims ? '#1a1a1a' : 'rgba(255,255,255,0.92)', color: showDims ? 'white' : '#1a1a1a',
                         padding: '0.45rem 0.75rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 800, boxShadow: '0 4px 14px rgba(0,0,0,0.12)',
                     }}>
@@ -204,7 +209,7 @@ export default function DishViewer3D({ model3d, name, poster, height = 360, comp
                     </button>
                 )}
 
-                {loaded && arSupported === false && !compact && (
+                {loaded && arSupported === false && !fixedAR && !compact && (
                     <div style={{ position: 'absolute', bottom: '0.8rem', left: '0.8rem', display: 'flex', alignItems: 'center', gap: 5, background: 'rgba(255,255,255,0.92)', padding: '0.4rem 0.7rem', borderRadius: '1rem', fontSize: '0.72rem', fontWeight: 600, color: '#6b6358' }}>
                         <Smartphone size={13} /> AR sur téléphone
                     </div>

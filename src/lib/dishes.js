@@ -59,12 +59,18 @@ export async function normalizeDishInput(body, restaurantId, { partial = false, 
         const prevOriginal = previous?.model3d?.originalGlb || null;
         const isNewFile = m.glb && m.glb !== prevGlb && m.glb !== prevOriginal;
 
-        if (isNewFile) {
+        const width = num(m.realDiameterCm);
+        const resize = m.glb && m.glb === prevGlb && width != null && width !== previous?.model3d?.realDiameterCm;
+        if ((isNewFile || resize) && width != null && !(width >= 1 && width <= 200)) throw new HttpError(400, 'La largeur doit être comprise entre 1 et 200 cm.');
+        if (resize) {
+            const reference = { axis: 'width', cm: width };
+            const processed = await processStoredModel(prevGlb, { reference, quality: 'balanced' }, { owner, name: previous.name });
+            Object.assign(data, { 'model3d.glb': processed.glb, 'model3d.dimensions': processed.dimensions,
+                'model3d.reference': reference, 'model3d.usdz': null, 'model3d.updatedAt': new Date() });
+        } else if (isNewFile) {
             if (access) await assert3dAllowed(access, restaurantId, previous?._id);
             const source = ['scan', 'plate'].includes(m.source) ? m.source : 'scan';
-            // Scans from apps are usually metric: keep their size (fixed automatically if clearly wrong).
-            // Photo previews are generated at the requested diameter already.
-            const reference = { axis: 'keep', fallbackCm: num(m.realDiameterCm) || 26 };
+            const reference = width == null ? { axis: 'keep', fallbackCm: 26 } : { axis: 'width', cm: width };
             const processed = await processStoredModel(m.glb, { reference, quality: 'balanced' }, { owner, name: body.name || previous?.name });
             Object.assign(data, {
                 'model3d.glb': processed.glb,
@@ -73,7 +79,7 @@ export async function normalizeDishInput(body, restaurantId, { partial = false, 
                 'model3d.provider': null,
                 'model3d.dimensions': processed.dimensions,
                 'model3d.triangles': processed.triangles,
-                'model3d.reference': { axis: 'keep', cm: null },
+                'model3d.reference': reference,
                 'model3d.rotation': [0, 0, 0],
                 'model3d.crop': {},
                 'model3d.quality': 'balanced',

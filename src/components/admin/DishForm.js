@@ -1,8 +1,9 @@
 "use client";
 import React, { useState } from 'react';
 import { X, Plus, Save, Upload, Clock, Camera } from 'lucide-react';
+import DishPhotoReview from './DishPhotoReview';
 import Model3DPanel from '@/components/admin/Model3DPanel';
-import { uploadFile, compressImage } from '@/lib/upload-client';
+import { uploadFile } from '@/lib/upload-client';
 
 const ALLERGENS = ['Gluten', 'Lait', 'Œufs', 'Arachides', 'Fruits à coque', 'Soja', 'Poisson', 'Crustacés', 'Céleri', 'Moutarde', 'Sésame', 'Sulfites'];
 const TAGS = ['Signature', 'Nouveau', 'Végétarien', 'Vegan', 'Épicé', 'Sans gluten', 'Halal', 'Fait maison'];
@@ -79,26 +80,31 @@ export default function DishForm({ onSave, onCancel, collections = [], available
         }
     };
 
-    const uploadPhotos = async (e, target) => {
-        const files = Array.from(e.target.files || []);
-        if (!files.length) return;
-        setUploading(target);
+    const [photosToReview, setPhotosToReview] = useState([]);
+    const currentPhoto = photosToReview[0];
+    const nextPhoto = () => setPhotosToReview(queue => queue.slice(1));
+    const uploadPhotos = (event, target) => {
+        const files = Array.from(event.target.files || []).slice(0, target === 'main' ? 1 : 12 - formData.images.length);
+        event.target.value = '';
+        setPhotosToReview(files.map(file => ({ file, target })));
+    };
+    const acceptPhoto = async blob => {
+        if (!currentPhoto || uploading) return;
+        setUploading(currentPhoto.target);
         try {
-            const urls = [];
-            for (const f of files) urls.push(await uploadFile(await compressImage(f, { maxSize: 1800 }), { filename: f.name.replace(/\.\w+$/, '.jpg') }));
-            if (target === 'main') update({ image: urls[0], images: [...formData.images, ...urls.slice(1)] });
-            else update({ images: [...formData.images, ...urls].slice(0, 12) });
+            const url = await uploadFile(blob, { filename: currentPhoto.file.name.replace(/\.[^.]*$/, '') + '.jpg' });
+            setFormData(prev => currentPhoto.target === 'main' ? { ...prev, image: url } : { ...prev, images: [...prev.images, url] });
+            nextPhoto();
         } catch (err) {
-            alert("Erreur lors de l'upload : " + err.message);
+            alert("Erreur lors de l’import : " + err.message);
         } finally {
             setUploading('');
-            e.target.value = '';
         }
     };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (saving || uploading || importingModel) return;
+        if (saving || currentPhoto || uploading || importingModel) return;
         if (!formData.image) return alert("Veuillez ajouter une photo du plat");
         setSaving(true);
         try {
@@ -172,7 +178,7 @@ export default function DishForm({ onSave, onCancel, collections = [], available
                             ) : (
                                 <label style={{ width: 96, height: 96, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, border: '2px dashed #ddd', borderRadius: '0.7rem', cursor: 'pointer', fontSize: '0.75rem', color: '#666', textAlign: 'center' }}>
                                     <Upload size={18} /> {uploading === 'main' ? '...' : 'Photo principale'}
-                                    <input type="file" hidden accept="image/*" onChange={(e) => uploadPhotos(e, 'main')} disabled={!!uploading} />
+                                    <input type="file" hidden accept="image/*" onChange={(e) => uploadPhotos(e, 'main')} disabled={!!uploading || !!currentPhoto} />
                                 </label>
                             )}
                             {formData.images.map((url, i) => (
@@ -186,11 +192,13 @@ export default function DishForm({ onSave, onCancel, collections = [], available
                             {formData.image && formData.images.length < 12 && (
                                 <label style={{ width: 72, height: 72, display: 'flex', alignItems: 'center', justifyContent: 'center', border: '2px dashed #ddd', borderRadius: '0.6rem', cursor: 'pointer', color: '#666' }}>
                                     {uploading === 'gallery' ? '...' : <Plus size={20} />}
-                                    <input type="file" hidden multiple accept="image/*" onChange={(e) => uploadPhotos(e, 'gallery')} disabled={!!uploading} />
+                                    <input type="file" hidden multiple accept="image/*" onChange={(e) => uploadPhotos(e, 'gallery')} disabled={!!uploading || !!currentPhoto} />
                                 </label>
                             )}
                         </div>
                     </div>
+
+                    {currentPhoto && <DishPhotoReview key={photosToReview.length} file={currentPhoto.file} onAccept={acceptPhoto} onCancel={nextPhoto} busy={!!uploading} />}
 
                     {/* 3D */}
                     <Model3DPanel
@@ -286,7 +294,7 @@ export default function DishForm({ onSave, onCancel, collections = [], available
                     </div>
 
                     <div style={{ display: 'flex', gap: '1rem', position: 'sticky', bottom: 0, background: 'white', paddingTop: '0.5rem' }}>
-                        <button type="submit" disabled={saving || !!uploading || importingModel} className="btn-primary" style={{ flex: 1, justifyContent: 'center' }}>
+                        <button type="submit" disabled={saving || !!currentPhoto || !!uploading || importingModel} className="btn-primary" style={{ flex: 1, justifyContent: 'center' }}>
                             <Save size={20} /> {saving ? 'Enregistrement…' : initialData ? 'Enregistrer' : 'Enregistrer le Plat'}
                         </button>
                         <button type="button" onClick={onCancel} style={{ flex: 1, padding: '1rem', borderRadius: 'var(--radius-xl)', border: '1px solid #ddd' }}>

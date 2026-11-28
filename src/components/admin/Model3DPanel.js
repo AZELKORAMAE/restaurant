@@ -139,9 +139,15 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
         <div style={card}>
             <label htmlFor="dish-model-file" style={{ display: 'block', fontWeight: 700, marginBottom: 6 }}>Importer un fichier 3D</label>
             <p id="dish-model-formats" style={{ color: 'var(--glovo-gray)', marginBottom: 10 }}>Formats acceptés : GLB ou USDZ.</p>
+            <label style={{ display: 'block', marginBottom: 12 }}>
+                Largeur réelle du plat (cm)
+                <input type="number" required min="1" max="200" step="any" value={m.realDiameterCm ?? ''}
+                    onChange={e => set({ realDiameterCm: e.target.value === '' ? '' : Number(e.target.value) })}
+                    style={{ marginLeft: 8, width: 80, padding: 6 }} />
+            </label>
             <input id="dish-model-file" aria-describedby="dish-model-formats" type="file"
                 accept=".glb,.usdz,model/gltf-binary,model/vnd.usdz+zip" onChange={importModel}
-                disabled={!!busy} style={{ maxWidth: '100%' }} />
+                disabled={!!busy || !(m.realDiameterCm >= 1 && m.realDiameterCm <= 200)} style={{ maxWidth: '100%' }} />
             <p role="status" style={{ color: 'var(--glovo-green)' }}>
                 {busy === 'upload' ? `Import en cours… ${Math.round((progress || 0) * 100)} %`
                     : busy === 'process' ? 'Préparation du modèle…' : m.glb ? 'Modèle 3D prêt.' : ''}
@@ -274,12 +280,7 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
                         <button type="button" onClick={generatePreview} disabled={!!busy || !photo} style={btn()}>
                             <Wand2 size={18} /> {busy === 'plate' ? 'Génération…' : 'Générer l’aperçu'}
                         </button>
-                        <label style={{ fontSize: '0.82rem', fontWeight: 600 }}>
-                            Diamètre de l’assiette&nbsp;
-                            <input type="number" min={5} max={120} value={m.realDiameterCm || 26}
-                                onChange={(e) => set({ realDiameterCm: Number(e.target.value) })}
-                                style={{ width: 64, padding: '0.4rem', borderRadius: '0.4rem', border: '1px solid #ddd' }} /> cm
-                        </label>
+
                     </div>
                 </div>
             </div>

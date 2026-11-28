@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { X, Minus, Plus, ShoppingBag, Box, Image as ImageIcon, Clock, Flame, AlertTriangle } from 'lucide-react';
 import DishViewer3D from '@/components/ar/DishViewer3D';
 
@@ -7,6 +7,7 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
     const has3d = dish.model3d?.status === 'ready' && dish.model3d?.glb;
     const [view, setView] = useState(has3d && initialView === '3d' ? '3d' : 'photo');
     const photos = [dish.image, ...(dish.images || [])].filter(Boolean);
+    const [fullPhoto, setFullPhoto] = useState(null);
     const [selectedSize, setSelectedSize] = useState(null);
     const [selectedSupplements, setSelectedSupplements] = useState([]);
     const [quantity, setQuantity] = useState(1);
@@ -25,6 +26,23 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
 
         setTotalPrice(price * quantity);
     }, [selectedSize, selectedSupplements, quantity, dish]);
+
+    const dialog = useRef(null);
+    useEffect(() => {
+        const el = dialog.current;
+        const previous = document.activeElement;
+        const page = document.documentElement;
+        const overflow = page.style.overflow;
+        const bodyOverflow = document.body.style.overflow;
+        page.style.overflow = document.body.style.overflow = 'hidden';
+        el.showModal();
+        return () => {
+            el.close();
+            page.style.overflow = overflow;
+            document.body.style.overflow = bodyOverflow;
+            previous?.focus?.({ preventScroll: true });
+        };
+    }, []);
 
     const toggleSupplement = (id) => {
         if (selectedSupplements.includes(id)) {
@@ -49,20 +67,7 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
     if (!dish) return null;
 
     return (
-        <div style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0,0,0,0.7)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            backdropFilter: 'blur(4px)',
-            padding: '1rem'
-        }}>
+        <dialog ref={dialog} className="dish-dialog" aria-labelledby="dish-heading" onCancel={event => { event.preventDefault(); if (fullPhoto !== null) setFullPhoto(null); else onClose(); }}>
             <div className="dish-customizer-modal" style={{
                 backgroundColor: 'white',
                 width: '100%',
@@ -73,8 +78,19 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
                 boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
                 position: 'relative'
             }}>
+                {fullPhoto !== null && (
+                    <div className="dish-photo-full">
+                        <button type="button" autoFocus onClick={() => setFullPhoto(null)}>Revenir au plat</button>
+                        <img src={photos[fullPhoto]} alt={dish.name} />
+                        {photos.length > 1 && <nav aria-label="Photos du plat">
+                            <button type="button" disabled={fullPhoto === 0} onClick={() => setFullPhoto(i => i - 1)}>Précédente</button>
+                            <span>{fullPhoto + 1} / {photos.length}</span>
+                            <button type="button" disabled={fullPhoto === photos.length - 1} onClick={() => setFullPhoto(i => i + 1)}>Suivante</button>
+                        </nav>}
+                    </div>
+                )}
                 {/* Absolute Close Button - Enhanced Touch Area and Priority */}
-                <div
+                <button inert={fullPhoto !== null} type="button" aria-label="Fermer la fiche"
                     onClick={(e) => {
                         e.preventDefault();
                         e.stopPropagation();
@@ -105,8 +121,9 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
                     onMouseLeave={(e) => e.currentTarget.style.transform = 'scale(1)'}
                 >
                     <X size={26} color="#1A1A1A" strokeWidth={3} />
-                </div>
+                </button>
 
+                <div inert={fullPhoto !== null} className="dish-scroll">
                 {/* Media: photo gallery or 3D / AR */}
                 <div style={{ position: 'relative', flexShrink: 0 }}>
                     {view === '3d' && has3d ? (
@@ -120,10 +137,10 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
                             }} />
                             <div style={{ position: 'relative', zIndex: 1, display: 'flex', height: '100%', overflowX: 'auto', scrollSnapType: 'x mandatory' }}>
                                 {photos.map((src, i) => (
-                                    <img key={src + i} src={src} alt={dish.name} style={{
-                                        flex: '0 0 100%', width: '100%', height: '100%', objectFit: 'contain', scrollSnapAlign: 'center',
-                                        filter: 'drop-shadow(0 0 30px rgba(0,0,0,0.8))'
-                                    }} />
+                                    <button type="button" key={src + i} onClick={() => setFullPhoto(i)} aria-label={`Agrandir la photo ${i + 1} de ${dish.name}`}
+                                        style={{ flex: '0 0 100%', height: '100%', scrollSnapAlign: 'center', cursor: 'zoom-in' }}>
+                                        <img src={src} alt={dish.name} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                                    </button>
                                 ))}
                             </div>
                             {photos.length > 1 && (
@@ -146,8 +163,8 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
                     )}
                 </div>
 
-                <div style={{ padding: '2rem', overflowY: 'auto', flexGrow: 1 }}>
-                    <h2 style={{ fontSize: '2rem', marginBottom: '0.5rem', fontFamily: 'var(--font-serif)' }}>{dish.name}</h2>
+                <div style={{ padding: '2rem' }}>
+                    <h2 id="dish-heading" style={{ fontSize: '2rem', marginBottom: '0.5rem', fontFamily: 'var(--font-serif)' }}>{dish.name}</h2>
                     <p style={{ color: 'var(--glovo-gray)', marginBottom: '1.2rem', lineHeight: 1.6 }}>{dish.description}</p>
 
                     {(dish.prepTime || dish.calories || dish.tags?.length > 0) && (
@@ -275,8 +292,9 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
                     )}
                 </div>
 
+                </div>
                 {/* Footer / Actions */}
-                <div className="customizer-footer" style={{
+                <div inert={fullPhoto !== null} className="customizer-footer" style={{
                     padding: '1rem',
                     borderTop: '1px solid #eee',
                     display: 'flex',
@@ -314,7 +332,7 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
                     </button>
                 </div>
             </div>
-        </div>
+        </dialog>
     );
 }
 
