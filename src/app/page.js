@@ -1,6 +1,7 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { QrCode, Box, ScanLine, Store, ShieldCheck, Smartphone, ChefHat, Ruler, Rotate3d, Sparkles, RefreshCw, ArrowRight, Check, ShoppingBag } from 'lucide-react';
+import { QrCode, Box, ScanLine, Store, ShieldCheck, Smartphone, Sparkles, RefreshCw, Check, ShoppingBag } from 'lucide-react';
 import dbConnect from '@/lib/db';
 import Restaurant from '@/models/Restaurant';
 import Logo from '@/components/brand/Logo';
@@ -36,8 +37,8 @@ export default async function Home({ searchParams }) {
         <main className={s.page}>
             <header className={s.nav}>
                 <div className={`${s.wrap} ${s.navIn}`}>
-                    <Link href="/" aria-label="3D Restaurant, accueil"><Logo size={38} /></Link>
-                    <nav className={s.navLinks}>
+                    <Link href="/" aria-label="3D Restaurant, accueil"><Logo tone="dark" size={32} /></Link>
+                    <nav className={s.navLinks} aria-label="Navigation principale">
                         <a href="#fonctionnalites" className={s.hideSm}>Fonctionnalités</a>
                         <a href="#comment" className={s.hideSm}>Comment ça marche</a>
                         <Link href="/admin/login" className={s.navCta}>Espace restaurateur</Link>
@@ -47,56 +48,26 @@ export default async function Home({ searchParams }) {
 
             {/* ---------- Hero ---------- */}
             <section className={s.hero}>
-                <div className={s.gridBg} />
-                <div className={`${s.glow} ${s.glowA}`} />
-                <div className={`${s.glow} ${s.glowB}`} />
                 <div className={`${s.wrap} ${s.heroGrid}`}>
                     <div>
-                        <span className={s.badge}><span className={s.badgeDot}>AR</span> Réalité augmentée · taille réelle</span>
-                        <h1 className={`${s.display} ${s.title}`}>
-                            <span className={s.gradText}>3D</span><br />Restaurant
-                        </h1>
-                        <p className={s.lead}>Voyez votre plat sur votre table avant de commander.</p>
-                        <p className={s.sub}>
-                            Le menu digital en 3D pour les restaurants. Scannez le QR code de la table, choisissez un plat
-                            et posez-le devant vous avec la caméra de votre téléphone.
-                        </p>
+                        <p className={s.eyebrow}>Le menu en réalité augmentée</p>
+                        <h1 className={`${s.display} ${s.title}`}>Le menu<br /><em>prend vie.</em></h1>
+                        <p className={s.sub}>Découvrez les plats à taille réelle sur votre table. Un scan suffit pour explorer la carte et passer commande.</p>
                         <div className={s.ctas}>
                             <Link href="/scan" className={s.btnMain}><QrCode size={20} /> Scanner ma table</Link>
-                            <Link href="/inscription" className={s.btnGhost}><ChefHat size={20} /> Inscrire mon restaurant</Link>
+                            <Link href="/inscription" className={s.btnGhost}>Inscrire mon restaurant</Link>
                         </div>
                         <div className={s.trust}>
-                            <span><Check size={16} color="#ffc244" /> Sans application</span>
-                            <span><Check size={16} color="#ffc244" /> Android & iPhone</span>
-                            <span><Check size={16} color="#ffc244" /> Menu toujours à jour</span>
+                            <span><Check size={16} /> Sans application</span>
+                            <span><Check size={16} /> Android et iPhone</span>
                         </div>
                     </div>
+                    <figure className={s.stage}>
+                        <Image src="/images/table-potagere.webp"
+                            alt="Assiette de légumes colorés, avocat et pois chiches sur une table en bois"
+                            fill sizes="(max-width: 800px) 100vw, 50vw" preload />
 
-                    <div className={s.stage} aria-hidden>
-                        <div className={s.phone}>
-                            <div className={s.screen}>
-                                <div className={s.notch} />
-                                <div className={s.table} />
-                                <span className={`${s.corner} ${s.c1}`} />
-                                <span className={`${s.corner} ${s.c2}`} />
-                                <span className={`${s.corner} ${s.c3}`} />
-                                <span className={`${s.corner} ${s.c4}`} />
-                                <div className={s.dishShadow} />
-                                <div className={s.dish}>
-                                    <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=70" alt="" />
-                                </div>
-                                <span className={s.arBtn}><Smartphone size={14} /> Voir sur ma table</span>
-                            </div>
-                        </div>
-                        <div className={`${s.chip} ${s.chipA}`}>
-                            <span className={s.chipIcon}><Ruler size={16} /></span>
-                            <span><b>Taille réelle</b><small>Ø 26 cm</small></span>
-                        </div>
-                        <div className={`${s.chip} ${s.chipB}`}>
-                            <span className={s.chipIcon}><Rotate3d size={16} /></span>
-                            <span><b>Vue 360°</b><small>Tournez le plat</small></span>
-                        </div>
-                    </div>
+                    </figure>
                 </div>
             </section>
 
@@ -104,11 +75,11 @@ export default async function Home({ searchParams }) {
             <section id="fonctionnalites" className={s.section}>
                 <div className={s.wrap}>
                     <p className={s.eyebrow}>Fonctionnalités</p>
-                    <h2 className={`${s.display} ${s.h2}`}>Un menu qu’on a envie<br />de toucher.</h2>
+                    <h2 className={`${s.display} ${s.h2}`}>À la carte, en trois dimensions.</h2>
                     <p className={s.h2Sub}>Vos clients découvrent chaque plat comme s’il était déjà servi : en 3D, à sa vraie taille, sur leur propre table.</p>
                     <div className={s.bento}>
                         <div className={`${s.card} ${s.span4}`}>
-                            <div className={s.cardGlow} />
+
                             <span className={s.icon}><Smartphone size={22} /></span>
                             <h3>Le plat posé sur la table</h3>
                             <p>Un appui sur « Voir sur ma table » : la caméra s’ouvre et le plat apparaît devant le client, à sa taille réelle. Il peut tourner autour et s’approcher.</p>
@@ -169,9 +140,9 @@ export default async function Home({ searchParams }) {
                                         {r.logo ? <img src={r.logo} alt="" style={{ width: 42, height: 42, borderRadius: '50%', objectFit: 'cover' }} /> : null}
                                         <div style={{ flex: 1, minWidth: 0 }}>
                                             <div style={{ fontWeight: 700 }}>{r.name}</div>
-                                            <div style={{ fontSize: '0.82rem', color: 'rgba(255,255,255,0.6)' }}>{[r.cuisine, r.city].filter(Boolean).join(' · ')}</div>
+                                            <div style={{ fontSize: '0.82rem', color: 'var(--muted)' }}>{[r.cuisine, r.city].filter(Boolean).join(' · ')}</div>
                                         </div>
-                                        <ArrowRight size={18} color="#ffc244" />
+
                                     </div>
                                 </Link>
                             ))}
@@ -185,7 +156,7 @@ export default async function Home({ searchParams }) {
                 <div className={s.wrap}>
                     <div className={s.cta}>
                         <div>
-                            <h2 className={s.display}>Donnez envie avant même la première bouchée.</h2>
+                            <h2 className={s.display}>Votre restaurant, à la carte.</h2>
                             <p>Inscrivez votre restaurant : notre équipe valide votre compte et vous accompagne pour mettre vos plats en 3D.</p>
                         </div>
                         <Link href="/inscription" className={s.btnDark}><Sparkles size={18} /> Inscrire mon restaurant</Link>
@@ -195,7 +166,7 @@ export default async function Home({ searchParams }) {
 
             <footer className={s.footer}>
                 <div className={`${s.wrap} ${s.footerIn}`}>
-                    <Logo size={30} />
+                    <Logo tone="dark" size={30} />
                     <div className={s.footerLinks}>
                         <Link href="/scan">Scanner ma table</Link>
                         <Link href="/inscription">Inscrire mon restaurant</Link>
