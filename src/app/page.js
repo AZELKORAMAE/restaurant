@@ -1,6 +1,7 @@
+import Image from 'next/image';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { QrCode, Box, ScanLine, Store, ShieldCheck, Smartphone, ChefHat, Ruler, Rotate3d, Sparkles, RefreshCw, ArrowRight, Check, ShoppingBag } from 'lucide-react';
+import { QrCode, Box, ScanLine, Store, ShieldCheck, Smartphone, Rotate3d, Sparkles, RefreshCw, ArrowRight, Check, ShoppingBag } from 'lucide-react';
 import dbConnect from '@/lib/db';
 import Restaurant from '@/models/Restaurant';
 import Logo from '@/components/brand/Logo';
@@ -47,56 +48,26 @@ export default async function Home({ searchParams }) {
 
             {/* ---------- Hero ---------- */}
             <section className={s.hero}>
-                <div className={s.gridBg} />
-                <div className={`${s.glow} ${s.glowA}`} />
-                <div className={`${s.glow} ${s.glowB}`} />
                 <div className={`${s.wrap} ${s.heroGrid}`}>
                     <div>
-                        <span className={s.badge}><span className={s.badgeDot}>AR</span> Réalité augmentée · taille réelle</span>
-                        <h1 className={`${s.display} ${s.title}`}>
-                            <span className={s.gradText}>3D</span><br />Restaurant
-                        </h1>
-                        <p className={s.lead}>Voyez votre plat sur votre table avant de commander.</p>
-                        <p className={s.sub}>
-                            Le menu digital en 3D pour les restaurants. Scannez le QR code de la table, choisissez un plat
-                            et posez-le devant vous avec la caméra de votre téléphone.
-                        </p>
+                        <p className={s.eyebrow}>Le menu en réalité augmentée</p>
+                        <h1 className={`${s.display} ${s.title}`}>Votre plat,<br /><em>à taille réelle.</em></h1>
+                        <p className={s.sub}>Scannez le QR code de votre table et découvrez chaque plat en 3D avant de commander.</p>
                         <div className={s.ctas}>
                             <Link href="/scan" className={s.btnMain}><QrCode size={20} /> Scanner ma table</Link>
-                            <Link href="/inscription" className={s.btnGhost}><ChefHat size={20} /> Inscrire mon restaurant</Link>
+                            <Link href="/inscription" className={s.btnGhost}>Inscrire mon restaurant</Link>
                         </div>
                         <div className={s.trust}>
-                            <span><Check size={16} color="#ffc244" /> Sans application</span>
-                            <span><Check size={16} color="#ffc244" /> Android & iPhone</span>
-                            <span><Check size={16} color="#ffc244" /> Menu toujours à jour</span>
+                            <span><Check size={16} /> Sans application</span>
+                            <span><Check size={16} /> Android et iPhone</span>
                         </div>
                     </div>
-
-                    <div className={s.stage} aria-hidden>
-                        <div className={s.phone}>
-                            <div className={s.screen}>
-                                <div className={s.notch} />
-                                <div className={s.table} />
-                                <span className={`${s.corner} ${s.c1}`} />
-                                <span className={`${s.corner} ${s.c2}`} />
-                                <span className={`${s.corner} ${s.c3}`} />
-                                <span className={`${s.corner} ${s.c4}`} />
-                                <div className={s.dishShadow} />
-                                <div className={s.dish}>
-                                    <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=600&q=70" alt="" />
-                                </div>
-                                <span className={s.arBtn}><Smartphone size={14} /> Voir sur ma table</span>
-                            </div>
-                        </div>
-                        <div className={`${s.chip} ${s.chipA}`}>
-                            <span className={s.chipIcon}><Ruler size={16} /></span>
-                            <span><b>Taille réelle</b><small>Ø 26 cm</small></span>
-                        </div>
-                        <div className={`${s.chip} ${s.chipB}`}>
-                            <span className={s.chipIcon}><Rotate3d size={16} /></span>
-                            <span><b>Vue 360°</b><small>Tournez le plat</small></span>
-                        </div>
-                    </div>
+                    <figure className={s.stage}>
+                        <Image src="/uploads/1772135876432-Homemade-Big-Mac_-Copycat-Recipe-That-Rivals-McDonald's.jpg"
+                            alt="Burger garni de salade et de fromage dans un pain au sésame"
+                            fill sizes="(max-width: 800px) 100vw, 50vw" preload />
+                        <figcaption><Rotate3d size={22} /> Aperçu du menu 3D</figcaption>
+                    </figure>
                 </div>
             </section>
 
