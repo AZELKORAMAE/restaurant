@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from 'react';
-import { Box, ScanLine, Upload, Wand2, Trash2, Sparkles, Info, Loader2, SlidersHorizontal, Crown, ChevronDown, ChevronUp } from 'lucide-react';
+import { Box, ScanLine, Wand2, Trash2, Sparkles, Info, Loader2, SlidersHorizontal, Crown, ChevronDown, ChevronUp } from 'lucide-react';
 import DishViewer3D from '@/components/ar/DishViewer3D';
 import DishScanStudio from '@/components/admin/DishScanStudio';
 import ModelStudio from '@/components/admin/ModelStudio';
@@ -25,7 +25,7 @@ const LUXURY_TIPS = [
  * 3D section of the dish form. `model3d` is part of the form data; actions that need the
  * server (automatic scan, studio) are available once the dish has been saved (`dishId`).
  */
-export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, features = {}, canAutoScan = false }) {
+export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, onImportBusyChange, features = {}, canAutoScan = false }) {
     const [captureOpen, setCaptureOpen] = useState(false);
     const [studioOpen, setStudioOpen] = useState(false);
     const [tipsOpen, setTipsOpen] = useState(false);
@@ -61,12 +61,13 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, fe
         onChange(json.data.model3d);
     };
 
-    const importScan = async (e) => {
+    const importModel = async (e) => {
         const file = e.target.files?.[0];
         e.target.value = '';
         if (!file) return;
         const ext = file.name.toLowerCase().split('.').pop();
         if (!['glb', 'usdz'].includes(ext)) return alert('Formats acceptés : .glb (Android / Web) et .usdz (iPhone).');
+        onImportBusyChange(true);
         setBusy('upload');
         setProgress(0);
         try {
@@ -82,13 +83,14 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, fe
             } else {
                 const url = await uploadFile(file, { onProgress: setProgress });
                 setBusy('process');
-                await attach({ glb: url, source: 'scan' });
+                await attach({ glb: url, source: 'scan', usdz: null });
             }
         } catch (err) {
             alert("Erreur d'import : " + err.message);
         } finally {
             setBusy('');
             setProgress(null);
+            onImportBusyChange(false);
         }
     };
 
@@ -132,6 +134,30 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, fe
 
     const d = m.dimensions;
     const enoughPhotos = m.captureImages?.length >= minPhotos;
+
+    const filePicker = (
+        <div style={card}>
+            <label htmlFor="dish-model-file" style={{ display: 'block', fontWeight: 700, marginBottom: 6 }}>Importer un fichier 3D</label>
+            <p id="dish-model-formats" style={{ color: 'var(--glovo-gray)', marginBottom: 10 }}>Formats acceptés : GLB ou USDZ.</p>
+            <input id="dish-model-file" aria-describedby="dish-model-formats" type="file"
+                accept=".glb,.usdz,model/gltf-binary,model/vnd.usdz+zip" onChange={importModel}
+                disabled={!!busy} style={{ maxWidth: '100%' }} />
+            <p role="status" style={{ color: 'var(--glovo-green)' }}>
+                {busy === 'upload' ? `Import en cours… ${Math.round((progress || 0) * 100)} %`
+                    : busy === 'process' ? 'Préparation du modèle…' : m.glb ? 'Modèle 3D prêt.' : ''}
+            </p>
+        </div>
+    );
+
+    if (!dishId) {
+        return (
+            <section style={{ ...box, background: 'var(--accent-soft)' }}>
+                <h3 style={{ marginBottom: 12 }}>Modèle 3D du plat</h3>
+                {filePicker}
+                {m.glb && <button type="button" disabled={!!busy} onClick={remove} style={btn()}>Retirer le fichier</button>}
+            </section>
+        );
+    }
 
     return (
         <div style={box}>
@@ -221,7 +247,7 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, fe
                             {!features.autoScan ? (
                                 <p style={{ fontSize: '0.78rem', color: 'var(--glovo-gray)', display: 'flex', gap: 6 }}>
                                     <Info size={14} style={{ flexShrink: 0, marginTop: 2 }} />
-                                    Le scan automatique n’est pas encore activé sur la plateforme. Vos photos sont conservées ; utilisez ② en attendant.
+                                    Le scan automatique n’est pas encore activé sur la plateforme. Vos photos sont conservées ; vous pouvez importer un fichier.
                                 </p>
                             ) : !canAutoScan ? (
                                 <p style={{ fontSize: '0.8rem', color: '#92400e', display: 'flex', gap: 6, alignItems: 'center' }}>
@@ -236,18 +262,7 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, fe
                     )}
                 </div>
 
-                {/* 2. Import */}
-                <div style={card}>
-                    <div style={{ fontWeight: 800, fontSize: '0.9rem', marginBottom: 4 }}>② Importer un scan 3D (.glb / .usdz)</div>
-                    <p style={{ fontSize: '0.8rem', color: 'var(--glovo-gray)', marginBottom: '0.7rem' }}>
-                        Qualité maximale. <strong>iPhone Pro</strong> : appli gratuite Reality Composer → « Object Capture » → exportez le fichier <strong>.usdz</strong> et choisissez-le ici (converti automatiquement pour Android et le menu). Autres applis : exportez en .glb. Le fichier est centré, posé sur la table et optimisé automatiquement.
-                    </p>
-                    <label style={{ ...btn(), display: 'inline-flex' }}>
-                        <Upload size={18} /> {busy === 'upload' ? `Import… ${Math.round((progress || 0) * 100)}%` : busy === 'process' ? 'Optimisation…' : 'Choisir un fichier'}
-                        <input type="file" hidden accept=".glb,.usdz,model/gltf-binary,model/vnd.usdz+zip" onChange={importScan} disabled={!!busy} />
-                    </label>
-                    {m.usdz && <span style={{ marginLeft: 8, fontSize: '0.75rem', color: '#166534', fontWeight: 700 }}>USDZ iPhone ✓</span>}
-                </div>
+                {filePicker}
 
                 {/* 3. Instant preview */}
                 <div style={card}>

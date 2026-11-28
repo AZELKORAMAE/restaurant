@@ -55,6 +55,7 @@ export default function DishForm({ onSave, onCancel, collections = [], available
 
     const [newSize, setNewSize] = useState({ name: '', price: '' });
     const [newIngredient, setNewIngredient] = useState({ name: '', quantity: '' });
+    const [importingModel, setImportingModel] = useState(false);
     const [uploading, setUploading] = useState('');
     const [saving, setSaving] = useState(false);
 
@@ -97,6 +98,7 @@ export default function DishForm({ onSave, onCancel, collections = [], available
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (saving || uploading || importingModel) return;
         if (!formData.image) return alert("Veuillez ajouter une photo du plat");
         setSaving(true);
         try {
@@ -192,6 +194,7 @@ export default function DishForm({ onSave, onCancel, collections = [], available
 
                     {/* 3D */}
                     <Model3DPanel
+                        onImportBusyChange={setImportingModel}
                         dishId={initialData?._id}
                         model3d={formData.model3d}
                         photo={formData.image}
@@ -283,7 +286,7 @@ export default function DishForm({ onSave, onCancel, collections = [], available
                     </div>
 
                     <div style={{ display: 'flex', gap: '1rem', position: 'sticky', bottom: 0, background: 'white', paddingTop: '0.5rem' }}>
-                        <button type="submit" disabled={saving} className="btn-primary" style={{ flex: 1, justifyContent: 'center' }}>
+                        <button type="submit" disabled={saving || !!uploading || importingModel} className="btn-primary" style={{ flex: 1, justifyContent: 'center' }}>
                             <Save size={20} /> {saving ? 'Enregistrement…' : initialData ? 'Enregistrer' : 'Enregistrer le Plat'}
                         </button>
                         <button type="button" onClick={onCancel} style={{ flex: 1, padding: '1rem', borderRadius: 'var(--radius-xl)', border: '1px solid #ddd' }}>
