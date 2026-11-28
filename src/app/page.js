@@ -37,7 +37,7 @@ export default async function Home({ searchParams }) {
         <main className={s.page}>
             <header className={s.nav}>
                 <div className={`${s.wrap} ${s.navIn}`}>
-                    <Link href="/" aria-label="3D Restaurant, accueil"><Logo tone="dark" size={32} /></Link>
+                    <Link href="/" aria-label="Tabli, accueil"><Logo tone="dark" size={32} /></Link>
                     <nav className={s.navLinks} aria-label="Navigation principale">
                         <a href="#fonctionnalites" className={s.hideSm}>Fonctionnalités</a>
                         <a href="#comment" className={s.hideSm}>Comment ça marche</a>
@@ -130,7 +130,7 @@ export default async function Home({ searchParams }) {
             {restaurants.length > 0 && (
                 <section className={s.section}>
                     <div className={s.wrap}>
-                        <p className={s.eyebrow}>Ils sont sur 3D Restaurant</p>
+                        <p className={s.eyebrow}>Ils sont sur Tabli</p>
                         <h2 className={`${s.display} ${s.h2}`} style={{ marginBottom: 40 }}>Les restaurants</h2>
                         <div className={s.restos}>
                             {restaurants.map((r) => (
@@ -172,7 +172,7 @@ export default async function Home({ searchParams }) {
                         <Link href="/inscription">Inscrire mon restaurant</Link>
                         <Link href="/admin/login">Connexion</Link>
                     </div>
-                    <span>© {new Date().getFullYear()} 3D Restaurant</span>
+                    <span>© {new Date().getFullYear()} Tabli</span>
                 </div>
             </footer>
         </main>

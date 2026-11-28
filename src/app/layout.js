@@ -31,7 +31,7 @@ const permanentMarker = Permanent_Marker({
 });
 
 export const metadata = {
-  title: '3D Restaurant – Le menu en 3D et en réalité augmentée',
+  title: 'Tabli – Le menu en 3D et en réalité augmentée',
   description: 'Scannez le QR code de votre table, découvrez le menu et posez les plats en 3D sur votre table avant de commander.',
 };
 
