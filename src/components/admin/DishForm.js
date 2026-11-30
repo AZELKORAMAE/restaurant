@@ -3,6 +3,7 @@ import React, { useState } from 'react';
 import { X, Plus, Save, Upload, Clock, Camera } from 'lucide-react';
 import Model3DPanel from '@/components/admin/Model3DPanel';
 import { uploadFile, compressImage } from '@/lib/upload-client';
+import { useI18n } from '@/i18n/client';
 
 const ALLERGENS = ['Gluten', 'Lait', 'Œufs', 'Arachides', 'Fruits à coque', 'Soja', 'Poisson', 'Crustacés', 'Céleri', 'Moutarde', 'Sésame', 'Sulfites'];
 const TAGS = ['Signature', 'Nouveau', 'Végétarien', 'Vegan', 'Épicé', 'Sans gluten', 'Halal', 'Fait maison'];
@@ -23,6 +24,7 @@ function Chip({ active, onClick, children }) {
 }
 
 export default function DishForm({ onSave, onCancel, collections = [], availableSupplements = [], initialData = null, features = {}, canAutoScan = false, currency = 'DH' }) {
+    const { t } = useI18n();
     const [formData, setFormData] = useState(() => ({
         name: '',
         description: '',
@@ -88,7 +90,7 @@ export default function DishForm({ onSave, onCancel, collections = [], available
             if (target === 'main') update({ image: urls[0], images: [...formData.images, ...urls.slice(1)] });
             else update({ images: [...formData.images, ...urls].slice(0, 12) });
         } catch (err) {
-            alert("Erreur lors de l'upload : " + err.message);
+            alert(t("Erreur lors de l'upload : {message}", { message: err.message }));
         } finally {
             setUploading('');
             e.target.value = '';
@@ -97,7 +99,7 @@ export default function DishForm({ onSave, onCancel, collections = [], available
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (!formData.image) return alert("Veuillez ajouter une photo du plat");
+        if (!formData.image) return alert(t("Veuillez ajouter une photo du plat"));
         setSaving(true);
         try {
             await onSave({ ...formData, price: parseFloat(formData.price) });
@@ -110,46 +112,46 @@ export default function DishForm({ onSave, onCancel, collections = [], available
         <div style={{ position: 'fixed', inset: 0, backgroundColor: 'rgba(0,0,0,0.5)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 1000, padding: '1rem' }}>
             <div style={{ backgroundColor: 'white', width: '100%', maxWidth: '760px', maxHeight: '92vh', borderRadius: 'var(--radius-lg)', overflowY: 'auto', padding: 'clamp(1rem, 4vw, 2rem)' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2rem' }}>
-                    <h2 style={{ fontSize: '1.5rem', fontWeight: 700 }}>{initialData ? 'Modifier le Plat' : 'Ajouter un Nouveau Plat'}</h2>
-                    <button onClick={onCancel} aria-label="Fermer"><X size={24} /></button>
+                    <h2 style={{ fontSize: '1.5rem', fontWeight: 700 }}>{initialData ? t("Modifier le Plat") : t("Ajouter un Nouveau Plat")}</h2>
+                    <button onClick={onCancel} aria-label={t("Fermer")}><X size={24} /></button>
                 </div>
 
                 <form onSubmit={handleSubmit}>
                     <div style={grid2}>
                         <div>
-                            <label style={label}>Nom du Plat</label>
-                            <input type="text" required value={formData.name} maxLength={60} placeholder="ex: Burger Signature"
+                            <label style={label}>{t("Nom du Plat")}</label>
+                            <input type="text" required value={formData.name} maxLength={60} placeholder={t("ex: Burger Signature")}
                                 onChange={(e) => update({ name: e.target.value })} style={input} />
                         </div>
                         <div>
-                            <label style={label}>Prix de Base ({currency})</label>
+                            <label style={label}>{t("Prix de Base ({currency})", { currency })}</label>
                             <input type="number" step="0.01" min="0" required value={formData.price} placeholder="59.00"
                                 onChange={(e) => update({ price: e.target.value })} style={input} />
                         </div>
                     </div>
 
                     <div style={{ marginBottom: '1.5rem' }}>
-                        <label style={label}>Description</label>
-                        <textarea required value={formData.description} placeholder="Décrivez le plat, sa cuisson, ses saveurs..."
+                        <label style={label}>{t("Description")}</label>
+                        <textarea required value={formData.description} placeholder={t("Décrivez le plat, sa cuisson, ses saveurs...")}
                             onChange={(e) => update({ description: e.target.value })} style={{ ...input, height: '80px' }} />
                     </div>
 
                     <div style={grid2}>
                         <div>
-                            <label style={label}>Collection</label>
+                            <label style={label}>{t("Collection")}</label>
                             <select value={formData.collection} onChange={(e) => update({ collection: e.target.value })} style={input}>
-                                <option value="">Aucune collection</option>
+                                <option value="">{t("Aucune collection")}</option>
                                 {collections.map(c => <option key={c._id} value={c._id}>{c.name}</option>)}
                             </select>
                         </div>
                         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.8rem' }}>
                             <div>
-                                <label style={label}><Clock size={14} style={{ verticalAlign: -2 }} /> Préparation (min)</label>
+                                <label style={label}><Clock size={14} style={{ verticalAlign: -2 }} /> {t("Préparation (min)")}</label>
                                 <input type="number" min="0" max="600" value={formData.prepTime} placeholder="15"
                                     onChange={(e) => update({ prepTime: e.target.value })} style={input} />
                             </div>
                             <div>
-                                <label style={label}>Calories</label>
+                                <label style={label}>{t("Calories")}</label>
                                 <input type="number" min="0" value={formData.calories} placeholder="kcal"
                                     onChange={(e) => update({ calories: e.target.value })} style={input} />
                             </div>
@@ -158,25 +160,25 @@ export default function DishForm({ onSave, onCancel, collections = [], available
 
                     {/* Photos */}
                     <div style={section('#fff7ed')}>
-                        <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: 8 }}><Camera size={18} /> Photos du plat</h3>
+                        <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: 8 }}><Camera size={18} /> {t("Photos du plat")}</h3>
                         <div style={{ display: 'flex', gap: '0.7rem', flexWrap: 'wrap', alignItems: 'center' }}>
                             {formData.image ? (
                                 <div style={{ position: 'relative' }}>
                                     <img src={formData.image} alt="" style={{ width: 96, height: 96, objectFit: 'cover', borderRadius: '0.7rem', border: '3px solid var(--glovo-yellow)' }} />
-                                    <span style={{ position: 'absolute', bottom: 4, left: 4, fontSize: 10, background: 'var(--glovo-yellow)', padding: '1px 5px', borderRadius: 4, fontWeight: 800 }}>Principale</span>
+                                    <span style={{ position: 'absolute', bottom: 4, left: 4, fontSize: 10, background: 'var(--glovo-yellow)', padding: '1px 5px', borderRadius: 4, fontWeight: 800 }}>{t("Principale")}</span>
                                     <X size={16} onClick={() => update({ image: formData.images[0] || '', images: formData.images.slice(1) })}
                                         style={{ position: 'absolute', top: -6, right: -6, background: 'red', color: 'white', borderRadius: '50%', cursor: 'pointer' }} />
                                 </div>
                             ) : (
                                 <label style={{ width: 96, height: 96, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, border: '2px dashed #ddd', borderRadius: '0.7rem', cursor: 'pointer', fontSize: '0.75rem', color: '#666', textAlign: 'center' }}>
-                                    <Upload size={18} /> {uploading === 'main' ? '...' : 'Photo principale'}
+                                    <Upload size={18} /> {uploading === 'main' ? '...' : t("Photo principale")}
                                     <input type="file" hidden accept="image/*" onChange={(e) => uploadPhotos(e, 'main')} disabled={!!uploading} />
                                 </label>
                             )}
                             {formData.images.map((url, i) => (
                                 <div key={url} style={{ position: 'relative' }}>
                                     <img src={url} alt="" onClick={() => update({ image: url, images: [formData.image, ...formData.images.filter(u => u !== url)].filter(Boolean) })}
-                                        title="Définir comme photo principale" style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: '0.6rem', cursor: 'pointer' }} />
+                                        title={t("Définir comme photo principale")} style={{ width: 72, height: 72, objectFit: 'cover', borderRadius: '0.6rem', cursor: 'pointer' }} />
                                     <X size={14} onClick={() => update({ images: formData.images.filter((_, j) => j !== i) })}
                                         style={{ position: 'absolute', top: -5, right: -5, background: 'red', color: 'white', borderRadius: '50%', cursor: 'pointer' }} />
                                 </div>
@@ -202,17 +204,17 @@ export default function DishForm({ onSave, onCancel, collections = [], available
 
                     {/* Ingredients */}
                     <div style={section('#f0f9ff')}>
-                        <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem' }}>Ingrédients</h3>
+                        <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem' }}>{t("Ingrédients")}</h3>
                         <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
-                            <input type="text" placeholder="Ingrédient (ex: Bœuf haché)" value={newIngredient.name}
+                            <input type="text" placeholder={t("Ingrédient (ex: Bœuf haché)")} value={newIngredient.name}
                                 onChange={(e) => setNewIngredient({ ...newIngredient, name: e.target.value })}
                                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addIngredient(); } }}
                                 style={{ flex: 2, padding: '0.6rem', borderRadius: '0.4rem', border: '1px solid #ddd', minWidth: 0 }} />
-                            <input type="text" placeholder="Qté (180 g)" value={newIngredient.quantity}
+                            <input type="text" placeholder={t("Qté (180 g)")} value={newIngredient.quantity}
                                 onChange={(e) => setNewIngredient({ ...newIngredient, quantity: e.target.value })}
                                 onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addIngredient(); } }}
                                 style={{ flex: 1, padding: '0.6rem', borderRadius: '0.4rem', border: '1px solid #ddd', minWidth: 0 }} />
-                            <button type="button" onClick={addIngredient} style={{ padding: '0.6rem', color: 'var(--glovo-green)' }} aria-label="Ajouter"><Plus /></button>
+                            <button type="button" onClick={addIngredient} style={{ padding: '0.6rem', color: 'var(--glovo-green)' }} aria-label={t("Ajouter")}><Plus /></button>
                         </div>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.2rem' }}>
                             {formData.ingredients.map((ing, i) => (
@@ -222,27 +224,27 @@ export default function DishForm({ onSave, onCancel, collections = [], available
                                 </span>
                             ))}
                         </div>
-                        <div style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.5rem' }}>Allergènes</div>
+                        <div style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.5rem' }}>{t("Allergènes")}</div>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', marginBottom: '1.2rem' }}>
-                            {ALLERGENS.map(a => <Chip key={a} active={formData.allergens.includes(a)} onClick={() => toggleIn('allergens', a)}>{a}</Chip>)}
+                            {ALLERGENS.map(a => <Chip key={a} active={formData.allergens.includes(a)} onClick={() => toggleIn('allergens', a)}>{t(a)}</Chip>)}
                         </div>
-                        <div style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.5rem' }}>Étiquettes</div>
+                        <div style={{ fontWeight: 700, fontSize: '0.85rem', marginBottom: '0.5rem' }}>{t("Étiquettes")}</div>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
-                            {TAGS.map(t => <Chip key={t} active={formData.tags.includes(t)} onClick={() => toggleIn('tags', t)}>{t}</Chip>)}
+                            {TAGS.map(tag => <Chip key={tag} active={formData.tags.includes(tag)} onClick={() => toggleIn('tags', tag)}>{t(tag)}</Chip>)}
                         </div>
                     </div>
 
                     {/* Sizes */}
                     <div style={section('#f8fafc')}>
-                        <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem' }}>Tailles & Options (facultatif)</h3>
+                        <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem' }}>{t("Tailles & Options (facultatif)")}</h3>
                         <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
-                            <input type="text" placeholder="Nom (ex: XL)" value={newSize.name}
+                            <input type="text" placeholder={t("Nom (ex: XL)")} value={newSize.name}
                                 onChange={(e) => setNewSize({ ...newSize, name: e.target.value })}
                                 style={{ flex: 2, padding: '0.6rem', borderRadius: '0.4rem', border: '1px solid #ddd', minWidth: 0 }} />
-                            <input type="number" placeholder="Prix suppl." value={newSize.price}
+                            <input type="number" placeholder={t("Prix suppl.")} value={newSize.price}
                                 onChange={(e) => setNewSize({ ...newSize, price: e.target.value })}
                                 style={{ flex: 1, padding: '0.6rem', borderRadius: '0.4rem', border: '1px solid #ddd', minWidth: 0 }} />
-                            <button type="button" onClick={addSize} style={{ padding: '0.6rem', color: 'var(--glovo-green)' }} aria-label="Ajouter"><Plus /></button>
+                            <button type="button" onClick={addSize} style={{ padding: '0.6rem', color: 'var(--glovo-green)' }} aria-label={t("Ajouter")}><Plus /></button>
                         </div>
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem' }}>
                             {formData.sizes.map((s, i) => (
@@ -255,7 +257,7 @@ export default function DishForm({ onSave, onCancel, collections = [], available
 
                     {/* Supplements */}
                     <div style={section('#f0fdf4')}>
-                        <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem' }}>Suppléments Disponibles</h3>
+                        <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem' }}>{t("Suppléments Disponibles")}</h3>
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: '0.8rem' }}>
                             {availableSupplements.map(s => (
                                 <label key={s._id} style={{
@@ -270,7 +272,7 @@ export default function DishForm({ onSave, onCancel, collections = [], available
                             ))}
                             {availableSupplements.length === 0 && (
                                 <p style={{ color: '#666', fontSize: '0.85rem', gridColumn: '1/-1' }}>
-                                    Aucun supplément créé. Allez dans l’onglet « Suppléments » pour en ajouter.
+                                    {t("Aucun supplément créé. Allez dans l’onglet « Suppléments » pour en ajouter.")}
                                 </p>
                             )}
                         </div>
@@ -279,15 +281,15 @@ export default function DishForm({ onSave, onCancel, collections = [], available
                     <div style={{ marginBottom: '2rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                         <input type="checkbox" id="isActive" checked={formData.isActive}
                             onChange={(e) => update({ isActive: e.target.checked })} style={{ width: '1.2rem', height: '1.2rem', cursor: 'pointer' }} />
-                        <label htmlFor="isActive" style={{ fontWeight: 600, cursor: 'pointer' }}>Plat Actif (visible par les clients)</label>
+                        <label htmlFor="isActive" style={{ fontWeight: 600, cursor: 'pointer' }}>{t("Plat Actif (visible par les clients)")}</label>
                     </div>
 
                     <div style={{ display: 'flex', gap: '1rem', position: 'sticky', bottom: 0, background: 'white', paddingTop: '0.5rem' }}>
                         <button type="submit" disabled={saving} className="btn-primary" style={{ flex: 1, justifyContent: 'center' }}>
-                            <Save size={20} /> {saving ? 'Enregistrement…' : initialData ? 'Enregistrer' : 'Enregistrer le Plat'}
+                            <Save size={20} /> {saving ? t("Enregistrement…") : initialData ? t("Enregistrer") : t("Enregistrer le Plat")}
                         </button>
                         <button type="button" onClick={onCancel} style={{ flex: 1, padding: '1rem', borderRadius: 'var(--radius-xl)', border: '1px solid #ddd' }}>
-                            Annuler
+                            {t("Annuler")}
                         </button>
                     </div>
                 </form>

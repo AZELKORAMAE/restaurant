@@ -4,6 +4,8 @@ import { QrCode, Box, ScanLine, Store, ShieldCheck, Smartphone, ChefHat, Ruler, 
 import dbConnect from '@/lib/db';
 import Restaurant from '@/models/Restaurant';
 import Reveal from '@/components/ui/Reveal';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { getT } from '@/i18n/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -39,6 +41,7 @@ export default async function Home({ searchParams }) {
         redirect(`/r/${process.env.DEFAULT_RESTAURANT_SLUG}?table=${encodeURIComponent(table)}`);
     }
     const restaurants = await getRestaurants();
+    const t = await getT();
 
     return (
         <main style={{ background: 'var(--paper)', overflowX: 'hidden' }}>
@@ -49,9 +52,10 @@ export default async function Home({ searchParams }) {
                         <Box size={22} color="var(--gold)" /> Menu<span style={{ color: 'var(--gold)' }}>3D</span>
                     </Link>
                     <span style={{ flex: 1 }} />
-                    {restaurants.length > 0 && <a href="#restaurants" className="hide-mobile" style={{ fontWeight: 600, fontSize: '0.92rem' }}>Restaurants</a>}
-                    <Link href="/admin/login" style={{ fontWeight: 600, fontSize: '0.92rem' }}>Connexion</Link>
-                    <Link href="/inscription" className="btn-primary hide-mobile" style={{ padding: '0.6rem 1.1rem', borderRadius: 999 }}>Créer mon site</Link>
+                    {restaurants.length > 0 && <a href="#restaurants" className="hide-mobile" style={{ fontWeight: 600, fontSize: '0.92rem' }}>{t('Restaurants')}</a>}
+                    <Link href="/admin/login" style={{ fontWeight: 600, fontSize: '0.92rem' }}>{t('Connexion')}</Link>
+                    <LanguageSwitcher compact />
+                    <Link href="/inscription" className="btn-primary hide-mobile" style={{ padding: '0.6rem 1.1rem', borderRadius: 999 }}>{t('Créer mon site')}</Link>
                 </div>
             </header>
 
@@ -60,21 +64,21 @@ export default async function Home({ searchParams }) {
                 <div aria-hidden style={{ position: 'absolute', inset: 0, background: 'radial-gradient(60% 60% at 85% 20%, rgba(201,164,106,0.25) 0%, transparent 60%), radial-gradient(40% 50% at 10% 90%, rgba(255,194,68,0.18) 0%, transparent 60%)' }} />
                 <div className="container" style={{ position: 'relative', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '3rem', alignItems: 'center' }}>
                     <div>
-                        <Reveal><div className="eyebrow">Menu digital · 3D · Réalité augmentée</div></Reveal>
+                        <Reveal><div className="eyebrow">{t('Menu digital · 3D · Réalité augmentée')}</div></Reveal>
                         <Reveal delay={0.08}>
                             <h1 style={{ fontSize: 'clamp(2.6rem, 6.5vw, 4.4rem)', margin: '1rem 0 1.2rem' }}>
-                                Voyez le plat <em style={{ color: 'var(--gold)' }}>sur votre table</em> avant de commander.
+                                {t('Voyez le plat')} <em style={{ color: 'var(--gold)' }}>{t('sur votre table')}</em> {t('avant de commander.')}
                             </h1>
                         </Reveal>
                         <Reveal delay={0.16}>
                             <p style={{ fontSize: '1.15rem', color: 'var(--ink-soft)', maxWidth: 520, marginBottom: '2rem', lineHeight: 1.7 }}>
-                                Le site élégant de votre restaurant, une carte en 3D à taille réelle et des QR codes sur chaque table. Simple à créer, magique pour vos clients.
+                                {t('Le site élégant de votre restaurant, une carte en 3D à taille réelle et des QR codes sur chaque table. Simple à créer, magique pour vos clients.')}
                             </p>
                         </Reveal>
                         <Reveal delay={0.24}>
                             <div style={{ display: 'flex', gap: '0.8rem', flexWrap: 'wrap' }}>
-                                <Link href="/inscription" className="btn-primary" style={{ borderRadius: 999 }}><ChefHat size={19} /> Créer le site de mon restaurant</Link>
-                                <Link href="/scan" className="btn-ghost" style={{ borderRadius: 999 }}><QrCode size={19} /> Scanner ma table</Link>
+                                <Link href="/inscription" className="btn-primary" style={{ borderRadius: 999 }}><ChefHat size={19} /> {t('Créer le site de mon restaurant')}</Link>
+                                <Link href="/scan" className="btn-ghost" style={{ borderRadius: 999 }}><QrCode size={19} /> {t('Scanner ma table')}</Link>
                             </div>
                         </Reveal>
                     </div>
@@ -86,7 +90,7 @@ export default async function Home({ searchParams }) {
                                     <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,#d9d0c1 0%,#b8a98f 60%,#8c7b62 100%)' }} />
                                     <img src={HERO_IMG} alt="" style={{ position: 'absolute', left: '50%', top: '58%', width: 200, height: 200, objectFit: 'cover', borderRadius: '50%', transform: 'translate(-50%,-50%) perspective(500px) rotateX(58deg)', boxShadow: '0 40px 30px -10px rgba(0,0,0,0.55)' }} />
                                     <span style={{ position: 'absolute', bottom: 20, left: '50%', transform: 'translateX(-50%)', background: '#1a1a1a', color: 'white', fontWeight: 700, fontSize: 12, padding: '8px 14px', borderRadius: 999, whiteSpace: 'nowrap', display: 'flex', gap: 6, alignItems: 'center' }}>
-                                        <Smartphone size={13} /> Voir sur ma table
+                                        <Smartphone size={13} /> {t('Voir sur ma table')}
                                     </span>
                                 </div>
                             </div>
@@ -94,7 +98,7 @@ export default async function Home({ searchParams }) {
                                 <Ruler size={16} color="var(--gold)" /> 27 × 27 × 6 cm
                             </div>
                             <div className="card" style={{ position: 'absolute', bottom: 80, left: 'max(0px, calc(50% - 240px))', background: 'white', borderRadius: 16, padding: '0.7rem 1rem', fontSize: 13, fontWeight: 700, display: 'flex', gap: 8, alignItems: 'center' }}>
-                                <Box size={16} color="var(--gold)" /> Tajine en 3D
+                                <Box size={16} color="var(--gold)" /> {t('Tajine en 3D')}
                             </div>
                         </div>
                     </Reveal>
@@ -103,8 +107,8 @@ export default async function Home({ searchParams }) {
 
             {/* Steps */}
             <section className="container" style={{ padding: '2rem 1rem 4rem' }}>
-                <Reveal><div className="eyebrow" style={{ textAlign: 'center' }}>Comment ça marche</div></Reveal>
-                <Reveal delay={0.05}><h2 style={{ fontSize: 'clamp(1.9rem, 4vw, 2.6rem)', textAlign: 'center', margin: '0.5rem 0 2.5rem' }}>En ligne en quatre étapes</h2></Reveal>
+                <Reveal><div className="eyebrow" style={{ textAlign: 'center' }}>{t('Comment ça marche')}</div></Reveal>
+                <Reveal delay={0.05}><h2 style={{ fontSize: 'clamp(1.9rem, 4vw, 2.6rem)', textAlign: 'center', margin: '0.5rem 0 2.5rem' }}>{t('En ligne en quatre étapes')}</h2></Reveal>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1.2rem' }}>
                     {STEPS.map(({ icon: Icon, title, text }, i) => (
                         <Reveal key={title} delay={i * 0.08}>
@@ -113,8 +117,8 @@ export default async function Home({ searchParams }) {
                                     <span style={{ width: 46, height: 46, borderRadius: 14, background: '#f6efe2', display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Icon size={22} color="#9a7b46" /></span>
                                     <span style={{ fontFamily: 'var(--font-serif)', fontSize: '2rem', color: '#e6dccb', fontWeight: 700 }}>0{i + 1}</span>
                                 </div>
-                                <h3 style={{ fontSize: '1.2rem', marginBottom: 6 }}>{title}</h3>
-                                <p style={{ color: 'var(--ink-soft)', fontSize: '0.93rem', lineHeight: 1.6 }}>{text}</p>
+                                <h3 style={{ fontSize: '1.2rem', marginBottom: 6 }}>{t(title)}</h3>
+                                <p style={{ color: 'var(--ink-soft)', fontSize: '0.93rem', lineHeight: 1.6 }}>{t(text)}</p>
                             </div>
                         </Reveal>
                     ))}
@@ -124,15 +128,15 @@ export default async function Home({ searchParams }) {
             {/* Features */}
             <section style={{ background: '#16130f', color: 'white', padding: 'clamp(3.5rem, 8vw, 5.5rem) 0' }}>
                 <div className="container">
-                    <Reveal><div className="eyebrow">Pourquoi Menu3D</div></Reveal>
-                    <Reveal delay={0.05}><h2 style={{ fontSize: 'clamp(1.9rem, 4vw, 2.6rem)', margin: '0.5rem 0 2.5rem', maxWidth: 620 }}>Une expérience que vos clients n’oublieront pas</h2></Reveal>
+                    <Reveal><div className="eyebrow">{t('Pourquoi Menu3D')}</div></Reveal>
+                    <Reveal delay={0.05}><h2 style={{ fontSize: 'clamp(1.9rem, 4vw, 2.6rem)', margin: '0.5rem 0 2.5rem', maxWidth: 620 }}>{t('Une expérience que vos clients n’oublieront pas')}</h2></Reveal>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1.2rem' }}>
                         {FEATURES.map(({ icon: Icon, title, text }, i) => (
                             <Reveal key={title} delay={i * 0.08}>
                                 <div style={{ borderRadius: 22, padding: '1.6rem', height: '100%', background: 'rgba(255,255,255,0.04)', border: '1px solid rgba(255,255,255,0.08)' }}>
                                     <Icon size={24} color="var(--gold)" />
-                                    <h3 style={{ fontSize: '1.15rem', margin: '1rem 0 0.4rem' }}>{title}</h3>
-                                    <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: '0.93rem', lineHeight: 1.6 }}>{text}</p>
+                                    <h3 style={{ fontSize: '1.15rem', margin: '1rem 0 0.4rem' }}>{t(title)}</h3>
+                                    <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: '0.93rem', lineHeight: 1.6 }}>{t(text)}</p>
                                 </div>
                             </Reveal>
                         ))}
@@ -143,8 +147,8 @@ export default async function Home({ searchParams }) {
             {/* Restaurants */}
             {restaurants.length > 0 && (
                 <section id="restaurants" className="container" style={{ padding: 'clamp(3.5rem, 8vw, 5rem) 1rem' }}>
-                    <Reveal><div className="eyebrow">Ils sont sur Menu3D</div></Reveal>
-                    <Reveal delay={0.05}><h2 style={{ fontSize: 'clamp(1.9rem, 4vw, 2.6rem)', margin: '0.5rem 0 2rem' }}>Les restaurants</h2></Reveal>
+                    <Reveal><div className="eyebrow">{t('Ils sont sur Menu3D')}</div></Reveal>
+                    <Reveal delay={0.05}><h2 style={{ fontSize: 'clamp(1.9rem, 4vw, 2.6rem)', margin: '0.5rem 0 2rem' }}>{t('Les restaurants')}</h2></Reveal>
                     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '1.3rem' }}>
                         {restaurants.map((r, i) => (
                             <Reveal key={r.slug} delay={(i % 4) * 0.06}>
@@ -172,10 +176,10 @@ export default async function Home({ searchParams }) {
                 <Reveal>
                     <div style={{ borderRadius: 32, padding: 'clamp(2rem, 6vw, 3.5rem)', background: 'linear-gradient(135deg, #f3e6cc 0%, #e9d4ab 100%)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1.5rem', flexWrap: 'wrap' }}>
                         <div>
-                            <h2 style={{ fontSize: 'clamp(1.7rem, 4vw, 2.4rem)', marginBottom: 6 }}>Votre restaurant mérite ce menu.</h2>
-                            <p style={{ color: '#5f4b2a' }}>Créez votre site en quelques minutes, essai gratuit inclus.</p>
+                            <h2 style={{ fontSize: 'clamp(1.7rem, 4vw, 2.4rem)', marginBottom: 6 }}>{t('Votre restaurant mérite ce menu.')}</h2>
+                            <p style={{ color: '#5f4b2a' }}>{t('Créez votre site en quelques minutes, essai gratuit inclus.')}</p>
                         </div>
-                        <Link href="/inscription" className="btn-primary" style={{ borderRadius: 999, background: '#1a1a1a', color: 'white', boxShadow: 'none' }}>Commencer <ArrowRight size={18} /></Link>
+                        <Link href="/inscription" className="btn-primary" style={{ borderRadius: 999, background: '#1a1a1a', color: 'white', boxShadow: 'none' }}>{t('Commencer')} <ArrowRight size={18} className="flip-rtl" /></Link>
                     </div>
                 </Reveal>
             </section>
@@ -184,9 +188,9 @@ export default async function Home({ searchParams }) {
                 <div className="container" style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', flexWrap: 'wrap' }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: 6, fontWeight: 700, color: 'var(--glovo-dark)' }}><Box size={16} color="var(--gold)" /> Menu3D</span>
                     <span style={{ display: 'flex', gap: '1.2rem' }}>
-                        <Link href="/inscription">Créer mon site</Link>
-                        <Link href="/scan">Scanner une table</Link>
-                        <Link href="/admin/login">Connexion</Link>
+                        <Link href="/inscription">{t('Créer mon site')}</Link>
+                        <Link href="/scan">{t('Scanner une table')}</Link>
+                        <Link href="/admin/login">{t('Connexion')}</Link>
                     </span>
                 </div>
             </footer>

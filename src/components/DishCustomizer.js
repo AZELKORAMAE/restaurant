@@ -2,8 +2,10 @@
 import React, { useState, useEffect } from 'react';
 import { X, Minus, Plus, ShoppingBag, Box, Image as ImageIcon, Clock, Flame, AlertTriangle } from 'lucide-react';
 import DishViewer3D from '@/components/ar/DishViewer3D';
+import { useI18n } from '@/i18n/client';
 
 export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 'DH', canOrder = true, initialView = 'photo' }) {
+    const { t } = useI18n();
     const has3d = dish.model3d?.status === 'ready' && dish.model3d?.glb;
     const [view, setView] = useState(has3d && initialView === '3d' ? '3d' : 'photo');
     const photos = [dish.image, ...(dish.images || [])].filter(Boolean);
@@ -128,7 +130,7 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
                             </div>
                             {photos.length > 1 && (
                                 <div style={{ position: 'absolute', bottom: 10, left: 0, right: 0, textAlign: 'center', zIndex: 2, color: 'white', fontSize: '0.75rem', fontWeight: 700, textShadow: '0 1px 4px rgba(0,0,0,0.6)' }}>
-                                    ← {photos.length} photos →
+                                    {t("← {length} photos →", { length: photos.length })}
                                 </div>
                             )}
                         </div>
@@ -140,27 +142,27 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
                                 <button key={key} onClick={() => setView(key)} style={{
                                     display: 'flex', alignItems: 'center', gap: 5, padding: '0.45rem 0.85rem', borderRadius: '2rem', fontWeight: 800, fontSize: '0.8rem',
                                     background: view === key ? 'var(--glovo-dark)' : 'transparent', color: view === key ? 'white' : 'var(--glovo-dark)'
-                                }}>{icon}{label}</button>
+                                }}>{icon}{t(label)}</button>
                             ))}
                         </div>
                     )}
                 </div>
 
                 <div style={{ padding: '2rem', overflowY: 'auto', flexGrow: 1 }}>
-                    <h2 style={{ fontSize: '2rem', marginBottom: '0.5rem', fontFamily: 'var(--font-serif)' }}>{dish.name}</h2>
-                    <p style={{ color: 'var(--glovo-gray)', marginBottom: '1.2rem', lineHeight: 1.6 }}>{dish.description}</p>
+                    <h2 dir="auto" style={{ fontSize: '2rem', marginBottom: '0.5rem', fontFamily: 'var(--font-serif)' }}>{dish.name}</h2>
+                    <p dir="auto" style={{ color: 'var(--glovo-gray)', marginBottom: '1.2rem', lineHeight: 1.6 }}>{dish.description}</p>
 
                     {(dish.prepTime || dish.calories || dish.tags?.length > 0) && (
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1.5rem' }}>
-                            {dish.prepTime ? <span style={pill('#fff7ed', '#9a3412')}><Clock size={14} /> {dish.prepTime} min</span> : null}
-                            {dish.calories ? <span style={pill('#fef2f2', '#991b1b')}><Flame size={14} /> {dish.calories} kcal</span> : null}
-                            {(dish.tags || []).map(t => <span key={t} style={pill('#f0fdf4', '#166534')}>{t}</span>)}
+                            {dish.prepTime ? <span style={pill('#fff7ed', '#9a3412')}><Clock size={14} /> {t("{prepTime} min", { prepTime: dish.prepTime })}</span> : null}
+                            {dish.calories ? <span style={pill('#fef2f2', '#991b1b')}><Flame size={14} /> {t("{calories} kcal", { calories: dish.calories })}</span> : null}
+                            {(dish.tags || []).map(tag => <span key={tag} style={pill('#f0fdf4', '#166534')}>{t(tag)}</span>)}
                         </div>
                     )}
 
                     {dish.ingredients?.length > 0 && (
                         <div style={{ marginBottom: '1.5rem' }}>
-                            <h3 style={{ fontSize: '1.1rem', marginBottom: '0.7rem' }}>Ingrédients</h3>
+                            <h3 style={{ fontSize: '1.1rem', marginBottom: '0.7rem' }}>{t("Ingrédients")}</h3>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem' }}>
                                 {dish.ingredients.map((ing, i) => (
                                     <span key={i} style={pill('#f3f4f6', 'var(--glovo-dark)')}>
@@ -174,14 +176,14 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
                     {dish.allergens?.length > 0 && (
                         <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'flex-start', background: '#fffbeb', color: '#92400e', padding: '0.8rem 1rem', borderRadius: '1rem', fontSize: '0.85rem', marginBottom: '2rem' }}>
                             <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
-                            <span><strong>Allergènes :</strong> {dish.allergens.join(', ')}</span>
+                            <span><strong>{t("Allergènes :")}</strong> {dish.allergens.map((a) => t(a)).join(', ')}</span>
                         </div>
                     )}
 
                     {/* Sizes */}
                     {dish.sizes && dish.sizes.length > 0 && (
                         <div style={{ marginBottom: '2rem' }}>
-                            <h3 style={{ fontSize: '1.1rem', fontWeight: 800, marginBottom: '1rem' }}>Choisir la taille</h3>
+                            <h3 style={{ fontSize: '1.1rem', fontWeight: 800, marginBottom: '1rem' }}>{t("Choisir la taille")}</h3>
                             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.8rem' }}>
                                 <button
                                     onClick={() => setSelectedSize(null)}
@@ -193,7 +195,7 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
                                         fontWeight: 700
                                     }}
                                 >
-                                    Standard
+                                    {t("Standard")}
                                 </button>
                                 {dish.sizes.map((size, index) => (
                                     <button
@@ -217,7 +219,7 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
                     {/* Supplements */}
                     {dish.supplements && dish.supplements.length > 0 && (
                         <div style={{ marginBottom: '2rem' }}>
-                            <h3 style={{ fontSize: '1.1rem', fontWeight: 800, marginBottom: '1rem' }}>Ajouter des suppléments</h3>
+                            <h3 style={{ fontSize: '1.1rem', fontWeight: 800, marginBottom: '1rem' }}>{t("Ajouter des suppléments")}</h3>
                             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: '1rem' }}>
                                 {dish.supplements?.map(sup => {
                                     const isInactive = sup.isActive === false;
@@ -253,7 +255,7 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
                                                 {sup.image ? (
                                                     <img src={sup.image} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
                                                 ) : (
-                                                    <div style={{ color: '#9ca3af', fontSize: '0.7rem' }}>Icon</div>
+                                                    <div style={{ color: '#9ca3af', fontSize: '0.7rem' }}>{t("Icon")}</div>
                                                 )}
                                             </div>
                                             <div style={{ flexGrow: 1 }}>
@@ -307,7 +309,7 @@ export default function DishCustomizer({ dish, onClose, onAddToCart, currency = 
                         style={{ flexGrow: 1, justifyContent: 'center', padding: '1rem', fontSize: '0.95rem' }}
                     >
                         <ShoppingBag size={18} />
-                        <span className="hide-mobile" style={{ marginLeft: '0.5rem' }}>Ajouter</span>
+                        <span className="hide-mobile" style={{ marginLeft: '0.5rem' }}>{t("Ajouter")}</span>
                         <span style={{ marginLeft: '0.5rem', borderLeft: '1px solid rgba(0,0,0,0.1)', paddingLeft: '0.5rem' }}>
                             {totalPrice.toFixed(2)}{currency}
                         </span>

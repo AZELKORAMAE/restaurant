@@ -8,6 +8,8 @@ import BrandingEditor from '@/components/restaurant/BrandingEditor';
 import PhonePreview from '@/components/restaurant/PhonePreview';
 import { compressImage } from '@/lib/upload-client';
 import { DEFAULT_THEME, COVER_PRESETS, brandVars } from '@/lib/theme';
+import { useI18n } from '@/i18n/client';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 const STEPS = [
     { key: 'you', label: 'Vous', icon: User },
@@ -19,6 +21,7 @@ const STEPS = [
 const ease = [0.22, 1, 0.36, 1];
 
 export default function RegisterPage() {
+    const { t } = useI18n();
     const [step, setStep] = useState(0);
     const [dir, setDir] = useState(1);
     const [form, setForm] = useState({
@@ -35,15 +38,15 @@ export default function RegisterPage() {
 
     const validate = () => {
         if (step === 0) {
-            if (!form.name.trim() || !form.phone.trim()) return 'Indiquez votre nom et votre téléphone.';
-            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) return 'Adresse e-mail invalide.';
-            if (form.password.length < 8) return 'Le mot de passe doit contenir au moins 8 caractères.';
+            if (!form.name.trim() || !form.phone.trim()) return t('Indiquez votre nom et votre téléphone.');
+            if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) return t('Adresse e-mail invalide.');
+            if (form.password.length < 8) return t('Le mot de passe doit contenir au moins 8 caractères.');
         }
-        if (step === 1 && !form.restaurantName.trim()) return 'Indiquez le nom du restaurant.';
+        if (step === 1 && !form.restaurantName.trim()) return t('Indiquez le nom du restaurant.');
         return '';
     };
     const go = (delta) => {
-        if (delta > 0) { const e = validate(); if (e) return setError(e); }
+        if (delta > 0) { const e = validate(); if (e) return setError(t(e)); }
         setError(''); setDir(delta); setStep((s) => Math.min(STEPS.length - 1, Math.max(0, s + delta)));
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -68,7 +71,7 @@ export default function RegisterPage() {
             if (!json.success) throw new Error(json.error);
             setDone(true);
         } catch (err) {
-            setError(err.message || 'Une erreur est survenue.');
+            setError(t(err.message || 'Une erreur est survenue.'));
         } finally {
             setLoading(false);
         }
@@ -86,12 +89,11 @@ export default function RegisterPage() {
                     <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: 'spring', stiffness: 260, damping: 16 }}>
                         <CheckCircle2 size={64} color="#15803d" />
                     </motion.div>
-                    <h1 style={{ fontSize: '2rem', margin: '1rem 0 0.6rem' }}>Demande envoyée</h1>
+                    <h1 style={{ fontSize: '2rem', margin: '1rem 0 0.6rem' }}>{t("Demande envoyée")}</h1>
                     <p style={{ color: 'var(--ink-soft)', marginBottom: '1.8rem', lineHeight: 1.7 }}>
-                        Votre site <strong>{form.restaurantName}</strong> est prêt et attend la validation de notre équipe.
-                        Vous recevrez votre lien de connexion à <strong>{form.email}</strong> dès qu’elle sera approuvée.
+                        {t("Votre site")} <strong>{form.restaurantName}</strong> {t("est prêt et attend la validation de notre équipe. Vous recevrez votre lien de connexion à")} <strong>{form.email}</strong> {t("dès qu’elle sera approuvée.")}
                     </p>
-                    <Link href="/" className="btn-ghost">Retour à l’accueil</Link>
+                    <Link href="/" className="btn-ghost">{t("Retour à l’accueil")}</Link>
                 </motion.div>
             </main>
         );
@@ -103,14 +105,14 @@ export default function RegisterPage() {
         <main style={{ minHeight: '100vh', background: 'radial-gradient(120% 60% at 50% 0%, #fff 0%, var(--paper) 60%)', padding: '1.5rem 1rem 4rem', ...brandVars(form.theme) }}>
             <div style={{ maxWidth: step === 3 ? 1120 : 760, margin: '0 auto', transition: 'max-width .5s var(--ease)' }}>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '2rem' }}>
-                    <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--ink-soft)', fontWeight: 600 }}><ArrowLeft size={18} /> Accueil</Link>
-                    <span style={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}><Box size={18} color="var(--gold)" /> Menu<span style={{ color: 'var(--gold)' }}>3D</span></span>
+                    <Link href="/" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--ink-soft)', fontWeight: 600 }}><ArrowLeft size={18} className="flip-rtl" /> {t("Accueil")}</Link>
+                    <span style={{ display: 'flex', alignItems: 'center', gap: 10 }}><LanguageSwitcher compact /><span style={{ fontWeight: 800, display: 'flex', alignItems: 'center', gap: 6 }}><Box size={18} color="var(--gold)" /> Menu<span style={{ color: 'var(--gold)' }}>3D</span></span></span>
                 </div>
 
                 <div style={{ textAlign: 'center', marginBottom: '1.8rem' }}>
-                    <div className="eyebrow">Étape {step + 1} sur {STEPS.length}</div>
+                    <div className="eyebrow">{t("Étape {n} sur {length}", { n: step + 1, length: STEPS.length })}</div>
                     <h1 style={{ fontSize: 'clamp(1.8rem, 5vw, 2.6rem)', marginTop: 6 }}>
-                        {['Créons votre espace', 'Parlez-nous du restaurant', 'Où vous trouver ?', 'Votre identité visuelle', 'Tout est prêt'][step]}
+                        {t(['Créons votre espace', 'Parlez-nous du restaurant', 'Où vous trouver ?', 'Votre identité visuelle', 'Tout est prêt'][step])}
                     </h1>
                 </div>
 
@@ -121,7 +123,7 @@ export default function RegisterPage() {
                         const state = i < step ? 'done' : i === step ? 'current' : 'todo';
                         return (
                             <React.Fragment key={s.key}>
-                                <button type="button" onClick={() => i < step && go(i - step)} title={s.label} style={{
+                                <button type="button" onClick={() => i < step && go(i - step)} title={t(s.label)} style={{
                                     width: 38, height: 38, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                                     background: state === 'todo' ? 'white' : 'var(--glovo-dark)', color: state === 'todo' ? '#a39a8c' : 'white',
                                     border: state === 'todo' ? '1px solid var(--line)' : 'none', cursor: i < step ? 'pointer' : 'default',
@@ -150,22 +152,22 @@ export default function RegisterPage() {
                     >
                         {step === 0 && (
                             <div className="card" style={{ background: 'white', borderRadius: 24, padding: 'clamp(1.2rem, 4vw, 2.2rem)', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '1.1rem' }}>
-                                <label className="field"><span>Nom complet</span><input className="input" value={form.name} onChange={set('name')} autoComplete="name" /></label>
-                                <label className="field"><span>Téléphone</span><input className="input" type="tel" value={form.phone} onChange={set('phone')} autoComplete="tel" /></label>
-                                <label className="field"><span>E-mail (votre identifiant)</span><input className="input" type="email" value={form.email} onChange={set('email')} autoComplete="email" /></label>
-                                <label className="field"><span>Mot de passe (8 caractères min.)</span><input className="input" type="password" value={form.password} onChange={set('password')} autoComplete="new-password" /></label>
+                                <label className="field"><span>{t("Nom complet")}</span><input className="input" value={form.name} onChange={set('name')} autoComplete="name" /></label>
+                                <label className="field"><span>{t("Téléphone")}</span><input className="input" type="tel" value={form.phone} onChange={set('phone')} autoComplete="tel" /></label>
+                                <label className="field"><span>{t("E-mail (votre identifiant)")}</span><input className="input" type="email" value={form.email} onChange={set('email')} autoComplete="email" /></label>
+                                <label className="field"><span>{t("Mot de passe (8 caractères min.)")}</span><input className="input" type="password" value={form.password} onChange={set('password')} autoComplete="new-password" /></label>
                             </div>
                         )}
 
                         {step === 1 && (
                             <div className="card" style={{ background: 'white', borderRadius: 24, padding: 'clamp(1.2rem, 4vw, 2.2rem)', display: 'grid', gap: '1.1rem' }}>
                                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.1rem' }}>
-                                    <label className="field"><span>Nom du restaurant</span><input className="input" value={form.restaurantName} onChange={set('restaurantName')} /></label>
-                                    <label className="field"><span>Type de cuisine</span><input className="input" placeholder="Marocaine, italienne, burgers…" value={form.cuisine} onChange={set('cuisine')} /></label>
-                                    <label className="field"><span>Ville</span><input className="input" value={form.city} onChange={set('city')} /></label>
+                                    <label className="field"><span>{t("Nom du restaurant")}</span><input className="input" value={form.restaurantName} onChange={set('restaurantName')} /></label>
+                                    <label className="field"><span>{t("Type de cuisine")}</span><input className="input" placeholder={t("Marocaine, italienne, burgers…")} value={form.cuisine} onChange={set('cuisine')} /></label>
+                                    <label className="field"><span>{t("Ville")}</span><input className="input" value={form.city} onChange={set('city')} /></label>
                                 </div>
-                                <label className="field"><span>Présentation (affichée sur votre site)</span>
-                                    <textarea className="input" maxLength={600} value={form.description} onChange={set('description')} placeholder="Une cuisine de saison, des produits du marché…" />
+                                <label className="field"><span>{t("Présentation (affichée sur votre site)")}</span>
+                                    <textarea className="input" maxLength={600} value={form.description} onChange={set('description')} placeholder={t("Une cuisine de saison, des produits du marché…")} />
                                 </label>
                             </div>
                         )}
@@ -173,7 +175,7 @@ export default function RegisterPage() {
                         {step === 2 && (
                             <div className="card" style={{ background: 'white', borderRadius: 24, padding: 'clamp(1rem, 3vw, 1.8rem)' }}>
                                 <p style={{ color: 'var(--ink-soft)', marginBottom: '1rem', fontSize: '0.92rem' }}>
-                                    Vos clients pourront lancer l’itinéraire Google Maps depuis votre site. Cherchez l’adresse, touchez la carte, ou collez le lien de votre fiche Google Maps.
+                                    {t("Vos clients pourront lancer l’itinéraire Google Maps depuis votre site. Cherchez l’adresse, touchez la carte, ou collez le lien de votre fiche Google Maps.")}
                                 </p>
                                 <LocationPicker value={form.location} onChange={(location) => patch({ location })} />
                             </div>
@@ -194,10 +196,10 @@ export default function RegisterPage() {
                             <div style={{ display: 'flex', gap: '2rem', alignItems: 'flex-start', flexWrap: 'wrap', justifyContent: 'center' }}>
                                 <div className="card" style={{ background: 'white', borderRadius: 24, padding: 'clamp(1.2rem, 3vw, 2rem)', flex: '1 1 360px', display: 'grid', gap: '0.9rem' }}>
                                     {[
-                                        ['Gérant', `${form.name} · ${form.email} · ${form.phone}`],
-                                        ['Restaurant', [form.restaurantName, form.cuisine, form.city].filter(Boolean).join(' · ')],
-                                        ['Adresse', form.location?.address || 'Non renseignée (modifiable plus tard)'],
-                                        ['Identité', `${form.logo ? 'Logo ajouté' : 'Sans logo'} · ${form.coverPreset ? 'Fond de la galerie' : 'Votre photo de fond'}`],
+                                        [t('Gérant'), `${form.name} · ${form.email} · ${form.phone}`],
+                                        [t('Restaurant'), [form.restaurantName, form.cuisine, form.city].filter(Boolean).join(' · ')],
+                                        [t('Adresse'), form.location?.address || t('Non renseignée (modifiable plus tard)')],
+                                        [t('Identité'), `${form.logo ? t('Logo ajouté') : t('Sans logo')} · ${form.coverPreset ? t('Fond de la galerie') : t('Votre photo de fond')}`],
                                     ].map(([k, v]) => (
                                         <div key={k} style={{ display: 'flex', gap: '1rem', paddingBottom: '0.8rem', borderBottom: '1px solid var(--line)' }}>
                                             <span style={{ width: 90, flexShrink: 0, color: 'var(--ink-soft)', fontWeight: 600, fontSize: '0.88rem' }}>{k}</span>
@@ -205,7 +207,7 @@ export default function RegisterPage() {
                                         </div>
                                     ))}
                                     <p style={{ color: 'var(--ink-soft)', fontSize: '0.88rem', display: 'flex', gap: 8 }}>
-                                        <ChefHat size={18} style={{ flexShrink: 0 }} /> Après validation, vous ajouterez vos plats, leurs photos et leurs modèles 3D. Tout reste modifiable.
+                                        <ChefHat size={18} style={{ flexShrink: 0 }} /> {t("Après validation, vous ajouterez vos plats, leurs photos et leurs modèles 3D. Tout reste modifiable.")}
                                     </p>
                                 </div>
                                 <PhonePreview restaurant={previewRestaurant} width={260} />
@@ -217,19 +219,19 @@ export default function RegisterPage() {
                 {error && <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} style={{ background: '#fef2f2', color: '#991b1b', padding: '0.8rem 1rem', borderRadius: 14, marginTop: '1.2rem', textAlign: 'center' }}>{error}</motion.div>}
 
                 <div style={{ display: 'flex', justifyContent: 'space-between', gap: '1rem', marginTop: '1.6rem' }}>
-                    {step > 0 ? <button type="button" className="btn-ghost" onClick={() => go(-1)}><ArrowLeft size={18} /> Retour</button> : <span />}
+                    {step > 0 ? <button type="button" className="btn-ghost" onClick={() => go(-1)}><ArrowLeft size={18} className="flip-rtl" /> {t("Retour")}</button> : <span />}
                     {step < STEPS.length - 1 ? (
                         <button type="button" className="btn-primary" onClick={() => go(1)}>
-                            {step === 2 && !form.location ? 'Passer cette étape' : 'Continuer'} <ArrowRight size={18} />
+                            {step === 2 && !form.location ? t("Passer cette étape") : t("Continuer")} <ArrowRight size={18} className="flip-rtl" />
                         </button>
                     ) : (
                         <button type="button" className="btn-primary" onClick={submit} disabled={loading}>
-                            {loading ? 'Envoi…' : 'Envoyer ma demande'} <Send size={17} />
+                            {loading ? t("Envoi…") : t("Envoyer ma demande")} <Send size={17} />
                         </button>
                     )}
                 </div>
                 <p style={{ textAlign: 'center', marginTop: '1.6rem', fontSize: '0.9rem', color: 'var(--ink-soft)' }}>
-                    Déjà un compte ? <Link href="/admin/login" style={{ fontWeight: 700, color: 'var(--glovo-dark)' }}>Se connecter</Link>
+                    {t("Déjà un compte ?")} <Link href="/admin/login" style={{ fontWeight: 700, color: 'var(--glovo-dark)' }}>{t("Se connecter")}</Link>
                 </p>
             </div>
         </main>

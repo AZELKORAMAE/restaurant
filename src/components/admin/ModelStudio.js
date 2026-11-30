@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, RotateCw, RotateCcw, Ruler, Scissors, Sparkles, Loader2, Check, Eye, Grid3x3, Undo2 } from 'lucide-react';
 import { uploadFile } from '@/lib/upload-client';
+import { useI18n } from '@/i18n/client';
 
 const QUALITIES = [
     ['light', 'Léger', 'Réseau lent · 80k triangles · textures 1K'],
@@ -21,6 +22,7 @@ const round1 = (v) => Math.round(v * 10) / 10;
  * then a poster image is rendered here for instant display in the menu.
  */
 export default function ModelStudio({ dishId, model3d, onClose, onApplied }) {
+    const { t } = useI18n();
     const mountRef = useRef(null);
     const ctx = useRef({});
     const [loading, setLoading] = useState(true);
@@ -112,7 +114,7 @@ export default function ModelStudio({ dishId, model3d, onClose, onApplied }) {
             try {
                 gltf = await loader.loadAsync(source);
             } catch (e) {
-                if (!disposed) { setError('Impossible de charger le modèle : ' + e.message); setLoading(false); }
+                if (!disposed) { setError(t("Impossible de charger le modèle : {message}", { message: e.message })); setLoading(false); }
                 return;
             }
             if (disposed) return;
@@ -292,7 +294,7 @@ export default function ModelStudio({ dishId, model3d, onClose, onApplied }) {
     };
 
     const apply = async () => {
-        if (axis !== 'keep' && !(cm >= 1 && cm <= 200)) return alert('Indiquez une dimension entre 1 et 200 cm.');
+        if (axis !== 'keep' && !(cm >= 1 && cm <= 200)) return alert(t("Indiquez une dimension entre 1 et 200 cm."));
         setBusy('apply');
         try {
             const res = await fetch(`/api/dishes/${dishId}/model3d`, {
@@ -317,7 +319,7 @@ export default function ModelStudio({ dishId, model3d, onClose, onApplied }) {
             } catch (e) { console.warn('poster', e); }
             onApplied(m);
         } catch (e) {
-            alert(e.message);
+            alert(t(e.message));
         } finally {
             setBusy('');
         }
@@ -334,28 +336,28 @@ export default function ModelStudio({ dishId, model3d, onClose, onApplied }) {
     return createPortal(
         <div style={{ position: 'fixed', inset: 0, zIndex: 3000, background: '#f6f2ea', display: 'flex', flexDirection: 'column' }}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.8rem 1rem', background: '#1a1a1a', color: 'white' }}>
-                <strong style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Sparkles size={18} color="#FFC244" /> Studio 3D</strong>
-                <button type="button" onClick={onClose} aria-label="Fermer" style={{ color: 'white' }}><X size={24} /></button>
+                <strong style={{ display: 'flex', alignItems: 'center', gap: 8 }}><Sparkles size={18} color="#FFC244" /> {t("Studio 3D")}</strong>
+                <button type="button" onClick={onClose} aria-label={t("Fermer")} style={{ color: 'white' }}><X size={24} /></button>
             </div>
             <div className="studio-body" style={{ flex: 1, display: 'flex', minHeight: 0 }}>
                 <div style={{ position: 'relative', flex: 1, minHeight: 0, minWidth: 0 }}>
                     <div ref={mountRef} style={{ position: 'absolute', inset: 0, background: 'radial-gradient(120% 90% at 50% 30%, #ffffff 0%, #f3eee5 60%, #e6ddcf 100%)' }} />
                     {loading && (
                         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, color: '#6b6358' }}>
-                            <Loader2 className="spin-slow" /> Chargement du modèle original…
+                            <Loader2 className="spin-slow" /> {t("Chargement du modèle original…")}
                         </div>
                     )}
                     {error && <div style={{ position: 'absolute', top: 16, left: 16, right: 16, background: '#fee2e2', color: '#991b1b', padding: '0.8rem', borderRadius: '0.8rem' }}>{error}</div>}
                     {dims && (
                         <div style={{ position: 'absolute', left: 12, bottom: 12, background: 'rgba(255,255,255,0.92)', borderRadius: '0.8rem', padding: '0.5rem 0.8rem', fontSize: '0.8rem', boxShadow: '0 4px 14px rgba(0,0,0,0.08)' }}>
-                            <div style={{ fontWeight: 800 }}>L {dims.widthCm} × P {dims.depthCm} × H {dims.heightCm} cm</div>
-                            {finalDims && <div style={{ color: '#b45309', fontWeight: 700 }}>Après recadrage : L {finalDims.widthCm} × P {finalDims.depthCm} × H {finalDims.heightCm} cm</div>}
-                            {guides && <div style={{ color: '#8a7f70' }}>Grille : carreaux de 5 cm</div>}
+                            <div style={{ fontWeight: 800 }}>{t("L {widthCm} × P {depthCm} × H {heightCm} cm", { widthCm: dims.widthCm, depthCm: dims.depthCm, heightCm: dims.heightCm })}</div>
+                            {finalDims && <div style={{ color: '#b45309', fontWeight: 700 }}>{t("Après recadrage : L {widthCm} × P {depthCm} × H {heightCm} cm", { widthCm: finalDims.widthCm, depthCm: finalDims.depthCm, heightCm: finalDims.heightCm })}</div>}
+                            {guides && <div style={{ color: '#8a7f70' }}>{t("Grille : carreaux de 5 cm")}</div>}
                         </div>
                     )}
                     <div style={{ position: 'absolute', right: 12, top: 12, display: 'flex', gap: 6 }}>
                         {[['three', '3/4'], ['front', 'Face'], ['top', 'Dessus']].map(([k, l]) => (
-                            <button key={k} type="button" onClick={() => view(k)} style={small}><Eye size={13} /> {l}</button>
+                            <button key={k} type="button" onClick={() => view(k)} style={small}><Eye size={13} /> {t(l)}</button>
                         ))}
                         <button type="button" onClick={() => setGuides((g) => !g)} style={{ ...small, background: guides ? '#1a1a1a' : 'white', color: guides ? 'white' : '#1a1a1a' }}><Grid3x3 size={13} /></button>
                     </div>
@@ -363,12 +365,12 @@ export default function ModelStudio({ dishId, model3d, onClose, onApplied }) {
 
                 <div className="studio-panel" style={{ width: 360, background: 'white', overflowY: 'auto', padding: '0 1.2rem 1.2rem', borderLeft: '1px solid #eee' }}>
                     <div style={section}>
-                        <div style={h}><RotateCw size={16} /> 1. Orientation</div>
-                        <p style={{ fontSize: '0.78rem', color: '#6b7280', marginBottom: 8 }}>Le plat doit reposer à plat sur la grille, le dessus vers le haut.</p>
+                        <div style={h}><RotateCw size={16} /> {t("1. Orientation")}</div>
+                        <p style={{ fontSize: '0.78rem', color: '#6b7280', marginBottom: 8 }}>{t("Le plat doit reposer à plat sur la grille, le dessus vers le haut.")}</p>
                         <div style={{ display: 'grid', gridTemplateColumns: 'auto 1fr 1fr', gap: 6, alignItems: 'center', fontSize: '0.8rem', fontWeight: 700 }}>
                             {[['Basculer (X)', 0], ['Pivoter (Y)', 1], ['Rouler (Z)', 2]].map(([l, i]) => (
                                 <React.Fragment key={i}>
-                                    <span>{l}</span>
+                                    <span>{t(l)}</span>
                                     <button type="button" style={small} onClick={() => rotate(i, -90)}><RotateCcw size={13} /> 90°</button>
                                     <button type="button" style={small} onClick={() => rotate(i, 90)}><RotateCw size={13} /> 90°</button>
                                 </React.Fragment>
@@ -376,69 +378,69 @@ export default function ModelStudio({ dishId, model3d, onClose, onApplied }) {
                         </div>
                         {[['Inclinaison avant/arrière', 0], ['Inclinaison gauche/droite', 2]].map(([l, i]) => (
                             <label key={i} style={{ display: 'block', fontSize: '0.78rem', marginTop: 10 }}>
-                                {l} : <strong>{Math.round((rotation[i] - base(rotation[i])) * 10) / 10}°</strong>
+                                {t(l)} : <strong>{Math.round((rotation[i] - base(rotation[i])) * 10) / 10}°</strong>
                                 <input type="range" min="-25" max="25" step="0.5" value={rotation[i] - base(rotation[i])} onChange={(e) => setFine(i, e.target.value)} style={{ width: '100%' }} />
                             </label>
                         ))}
                     </div>
 
                     <div style={section}>
-                        <div style={h}><Ruler size={16} /> 2. Taille réelle</div>
+                        <div style={h}><Ruler size={16} /> {t("2. Taille réelle")}</div>
                         <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 8 }}>
                             {[['width', 'Par la largeur'], ['height', 'Par la hauteur'], ['keep', 'Taille du scan']].map(([k, l]) => (
-                                <button key={k} type="button" onClick={() => setAxis(k)} style={{ ...small, background: axis === k ? '#1a1a1a' : 'white', color: axis === k ? 'white' : '#1a1a1a' }}>{l}</button>
+                                <button key={k} type="button" onClick={() => setAxis(k)} style={{ ...small, background: axis === k ? '#1a1a1a' : 'white', color: axis === k ? 'white' : '#1a1a1a' }}>{t(l)}</button>
                             ))}
                         </div>
                         {axis !== 'keep' ? (
                             <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: '0.85rem' }}>
-                                {axis === 'width' ? 'Largeur / diamètre du plat' : 'Hauteur du plat'}
-                                <input type="number" min="1" max="200" step="0.5" value={cm} onChange={(e) => setCm(e.target.value)} style={{ width: 80, padding: '0.45rem', borderRadius: '0.5rem', border: '1px solid #ddd' }} /> cm
+                                {axis === 'width' ? t("Largeur / diamètre du plat") : t("Hauteur du plat")}
+                                <input type="number" min="1" max="200" step="0.5" value={cm} onChange={(e) => setCm(e.target.value)} style={{ width: 80, padding: '0.45rem', borderRadius: '0.5rem', border: '1px solid #ddd' }} /> {t("cm")}
                             </label>
                         ) : (
-                            <p style={{ fontSize: '0.78rem', color: '#6b7280' }}>Garde l’échelle mesurée par l’application de scan (LiDAR, Object Capture…).</p>
+                            <p style={{ fontSize: '0.78rem', color: '#6b7280' }}>{t("Garde l’échelle mesurée par l’application de scan (LiDAR, Object Capture…).")}</p>
                         )}
-                        <p style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: 6 }}>Mesurez l’assiette avec un mètre : c’est la taille exacte que verra le client sur sa table.</p>
+                        <p style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: 6 }}>{t("Mesurez l’assiette avec un mètre : c’est la taille exacte que verra le client sur sa table.")}</p>
                     </div>
 
                     <div style={section}>
-                        <div style={h}><Scissors size={16} /> 3. Nettoyage</div>
+                        <div style={h}><Scissors size={16} /> {t("3. Nettoyage")}</div>
                         <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: '0.85rem', fontWeight: 600 }}>
                             <input type="checkbox" checked={cropOn} onChange={(e) => { setCropOn(e.target.checked); if (e.target.checked && !radiusCm && dims) setRadiusCm(round1(dims.widthCm / 2)); }} />
-                            Retirer la table et le décor autour du plat
+                            {t("Retirer la table et le décor autour du plat")}
                         </label>
                         {cropOn && (
                             <>
                                 <label style={{ display: 'block', fontSize: '0.78rem', marginTop: 10 }}>
-                                    Rayon conservé : <strong>{radiusCm} cm</strong>
+                                    {t("Rayon conservé :")} <strong>{t("{radiusCm} cm", { radiusCm })}</strong>
                                     <input type="range" min="1" max={maxRadius} step="0.25" value={radiusCm} onChange={(e) => setRadiusCm(Number(e.target.value))} style={{ width: '100%' }} />
                                 </label>
                                 <label style={{ display: 'block', fontSize: '0.78rem', marginTop: 6 }}>
-                                    Couper sous : <strong>{bottomCm} cm</strong> (surface de la table)
+                                    {t("Couper sous :")} <strong>{t("{bottomCm} cm", { bottomCm })}</strong> {t("(surface de la table)")}
                                     <input type="range" min="0" max={maxBottom} step="0.1" value={bottomCm} onChange={(e) => setBottomCm(Number(e.target.value))} style={{ width: '100%' }} />
                                 </label>
-                                <p style={{ fontSize: '0.75rem', color: '#6b7280' }}>Le cylindre doré montre la zone gardée. Remontez « Couper sous » jusqu’à faire disparaître la table.</p>
+                                <p style={{ fontSize: '0.75rem', color: '#6b7280' }}>{t("Le cylindre doré montre la zone gardée. Remontez « Couper sous » jusqu’à faire disparaître la table.")}</p>
                             </>
                         )}
                     </div>
 
                     <div style={section}>
-                        <div style={h}><Sparkles size={16} /> 4. Qualité</div>
+                        <div style={h}><Sparkles size={16} /> {t("4. Qualité")}</div>
                         <div style={{ display: 'grid', gap: 6 }}>
                             {QUALITIES.map(([k, l, d]) => (
                                 <label key={k} style={{ display: 'flex', gap: 8, alignItems: 'flex-start', fontSize: '0.82rem', padding: '0.5rem', borderRadius: '0.6rem', border: quality === k ? '2px solid #1a1a1a' : '1px solid #eee', cursor: 'pointer' }}>
                                     <input type="radio" name="q" checked={quality === k} onChange={() => setQuality(k)} />
-                                    <span><strong>{l}</strong><br /><span style={{ color: '#6b7280' }}>{d}</span></span>
+                                    <span><strong>{t(l)}</strong><br /><span style={{ color: '#6b7280' }}>{t(d)}</span></span>
                                 </label>
                             ))}
                         </div>
-                        {model3d.triangles ? <p style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: 6 }}>Version actuelle : {model3d.triangles.toLocaleString('fr-FR')} triangles.</p> : null}
+                        {model3d.triangles ? <p style={{ fontSize: '0.75rem', color: '#6b7280', marginTop: 6 }}>{t("Version actuelle : {triangles} triangles.", { triangles: model3d.triangles.toLocaleString('fr-FR') })}</p> : null}
                     </div>
 
                     <div style={{ display: 'grid', gap: 8, paddingTop: '1rem' }}>
                         <button type="button" className="btn-primary" onClick={apply} disabled={!!busy || loading} style={{ justifyContent: 'center' }}>
-                            {busy === 'apply' ? <><Loader2 size={18} className="spin-slow" /> Traitement du modèle…</> : busy === 'poster' ? <><Loader2 size={18} className="spin-slow" /> Création de l’aperçu…</> : <><Check size={18} /> Appliquer au plat</>}
+                            {busy === 'apply' ? <><Loader2 size={18} className="spin-slow" /> {t("Traitement du modèle…")}</> : busy === 'poster' ? <><Loader2 size={18} className="spin-slow" /> {t("Création de l’aperçu…")}</> : <><Check size={18} /> {t("Appliquer au plat")}</>}
                         </button>
-                        <button type="button" onClick={reset} disabled={!!busy} style={{ ...small, justifyContent: 'center', padding: '0.7rem' }}><Undo2 size={14} /> Réinitialiser les réglages</button>
+                        <button type="button" onClick={reset} disabled={!!busy} style={{ ...small, justifyContent: 'center', padding: '0.7rem' }}><Undo2 size={14} /> {t("Réinitialiser les réglages")}</button>
                     </div>
                 </div>
             </div>

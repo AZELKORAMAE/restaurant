@@ -251,3 +251,15 @@ textarea.input { resize: vertical; min-height: 96px; }
   .login-split { grid-template-columns: 1fr !important; }
   .login-visual { display: none !important; }
 }
+
+/* ---------- Arabic (right to left) ---------- */
+html[dir="rtl"] {
+  --font-main: var(--font-tajawal), var(--font-outfit), sans-serif;
+  --font-serif: var(--font-amiri), var(--font-playfair), serif;
+}
+/* Letter spacing breaks Arabic joined letters */
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] h4,
+html[dir="rtl"] .eyebrow, html[dir="rtl"] .font-marker { letter-spacing: 0 !important; }
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] h4 { line-height: 1.35; }
+/* Arrows point the other way */
+html[dir="rtl"] .flip-rtl { transform: scaleX(-1); }

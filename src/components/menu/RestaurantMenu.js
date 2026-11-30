@@ -8,6 +8,8 @@ import DishCustomizer from '@/components/DishCustomizer';
 import CartSidebar from '@/components/CartSidebar';
 import RestaurantHero from '@/components/restaurant/RestaurantHero';
 import { brandVars, mapsLinks } from '@/lib/theme';
+import { useI18n } from '@/i18n/client';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 const ease = [0.22, 1, 0.36, 1];
 
@@ -20,6 +22,7 @@ function Reveal({ children, delay = 0 }) {
 }
 
 export default function RestaurantMenu({ slug }) {
+    const { t } = useI18n();
   const [restaurant, setRestaurant] = useState(null);
   const [dishes, setDishes] = useState([]);
   const [collections, setCollections] = useState([]);
@@ -85,7 +88,7 @@ export default function RestaurantMenu({ slug }) {
       || (d.ingredients || []).some((i) => i.name.toLowerCase().includes(q));
     const list = collections.map((c) => ({ ...c, dishes: dishes.filter((d) => (d.collection?._id || d.collection) === c._id && match(d)) }));
     const orphans = dishes.filter((d) => !collections.some((c) => c._id === (d.collection?._id || d.collection)) && match(d));
-    if (orphans.length) list.push({ _id: 'autres', name: 'À la carte', dishes: orphans });
+    if (orphans.length) list.push({ _id: 'autres', name: t('À la carte'), dishes: orphans });
     return list.filter((s) => s.dishes.length);
   }, [collections, dishes, q]);
 
@@ -105,9 +108,9 @@ export default function RestaurantMenu({ slug }) {
     return (
       <main style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', textAlign: 'center', background: 'var(--paper)' }}>
         <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, ease }}>
-          <h1 style={{ fontSize: '2.2rem', marginBottom: '0.8rem' }}>Menu indisponible</h1>
-          <p style={{ color: 'var(--ink-soft)', marginBottom: '2rem' }}>Ce restaurant n’existe pas ou n’est pas en ligne pour le moment.</p>
-          <Link href="/scan" className="btn-primary" style={{ display: 'inline-flex' }}>Scanner un autre QR code</Link>
+          <h1 style={{ fontSize: '2.2rem', marginBottom: '0.8rem' }}>{t("Menu indisponible")}</h1>
+          <p style={{ color: 'var(--ink-soft)', marginBottom: '2rem' }}>{t("Ce restaurant n’existe pas ou n’est pas en ligne pour le moment.")}</p>
+          <Link href="/scan" className="btn-primary" style={{ display: 'inline-flex' }}>{t("Scanner un autre QR code")}</Link>
         </motion.div>
       </main>
     );
@@ -128,17 +131,18 @@ export default function RestaurantMenu({ slug }) {
                 style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, color: 'inherit' }}>
                 {restaurant.logo ? <img src={restaurant.logo} alt="" style={{ width: 34, height: 34, borderRadius: '50%', objectFit: 'cover' }} />
                   : <span style={{ width: 34, height: 34, borderRadius: '50%', background: 'var(--brand)' }} />}
-                <strong style={{ fontFamily: 'var(--font-serif)', fontSize: '1.05rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '40vw' }}>{restaurant.name}</strong>
+                <strong dir="auto" style={{ fontFamily: 'var(--font-serif)', fontSize: '1.05rem', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: '40vw' }}>{restaurant.name}</strong>
               </motion.button>
             )}
           </AnimatePresence>
           <span style={{ flex: 1 }} />
-          {tableNumber && scrolled && <span style={{ background: 'var(--brand)', color: 'var(--brand-ink)', padding: '0.3rem 0.7rem', borderRadius: 999, fontWeight: 800, fontSize: '0.78rem', whiteSpace: 'nowrap' }}>Table {tableNumber}</span>}
-          <button type="button" aria-label="Rechercher" onClick={() => { setSearchOpen(true); setTimeout(() => goTo(sections[0]?._id), 50); }}
+          {tableNumber && scrolled && <span style={{ background: 'var(--brand)', color: 'var(--brand-ink)', padding: '0.3rem 0.7rem', borderRadius: 999, fontWeight: 800, fontSize: '0.78rem', whiteSpace: 'nowrap' }}>{t("Table {tableNumber}", { tableNumber })}</span>}
+          <LanguageSwitcher tone={scrolled ? 'dark' : 'light'} compact />
+          <button type="button" aria-label={t("Rechercher")} onClick={() => { setSearchOpen(true); setTimeout(() => goTo(sections[0]?._id), 50); }}
             style={{ width: 42, height: 42, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'inherit', background: scrolled ? 'white' : 'rgba(255,255,255,0.16)', border: scrolled ? '1px solid var(--line)' : '1px solid rgba(255,255,255,0.3)', backdropFilter: 'blur(8px)' }}>
             <Search size={18} />
           </button>
-          <button type="button" aria-label="Panier" onClick={() => setIsCartOpen(true)}
+          <button type="button" aria-label={t("Panier")} onClick={() => setIsCartOpen(true)}
             style={{ position: 'relative', width: 42, height: 42, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--brand)', color: 'var(--brand-ink)', boxShadow: '0 8px 18px -6px rgba(0,0,0,.35)' }}>
             <ShoppingBag size={18} />
             <AnimatePresence>
@@ -165,8 +169,8 @@ export default function RestaurantMenu({ slug }) {
           <AnimatePresence initial={false}>
             {searchOpen && (
               <motion.div initial={{ width: 0, opacity: 0 }} animate={{ width: 'min(260px, 60vw)', opacity: 1 }} exit={{ width: 0, opacity: 0 }} transition={{ duration: 0.3, ease }} style={{ position: 'relative', flexShrink: 0 }}>
-                <input autoFocus className="input" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Un plat, un ingrédient…" style={{ padding: '0.55rem 2.2rem 0.55rem 0.9rem', borderRadius: 999 }} />
-                <button type="button" aria-label="Fermer la recherche" onClick={() => { setSearch(''); setSearchOpen(false); }} style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)' }}><X size={16} /></button>
+                <input autoFocus className="input" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("Un plat, un ingrédient…")} style={{ padding: '0.55rem 2.2rem 0.55rem 0.9rem', borderRadius: 999 }} />
+                <button type="button" aria-label={t("Fermer la recherche")} onClick={() => { setSearch(''); setSearchOpen(false); }} style={{ position: 'absolute', right: 8, top: '50%', transform: 'translateY(-50%)' }}><X size={16} /></button>
               </motion.div>
             )}
           </AnimatePresence>
@@ -187,7 +191,7 @@ export default function RestaurantMenu({ slug }) {
         )}
         {!loading && sections.length === 0 && (
           <div style={{ textAlign: 'center', padding: '4rem 1rem', color: 'var(--ink-soft)' }}>
-            {q ? `Aucun plat ne correspond à « ${search} ».` : 'La carte arrive bientôt.'}
+            {q ? t("Aucun plat ne correspond à « {search} ».", { search }) : t("La carte arrive bientôt.")}
           </div>
         )}
         {sections.map((s) => (
@@ -195,9 +199,9 @@ export default function RestaurantMenu({ slug }) {
             <Reveal>
               <div style={{ display: 'flex', alignItems: 'flex-end', gap: '1rem', marginBottom: '1.4rem' }}>
                 <div>
-                  <div className="eyebrow">{s.dishes.length} plat{s.dishes.length > 1 ? 's' : ''}</div>
-                  <h2 style={{ fontSize: 'clamp(1.7rem, 4vw, 2.3rem)', marginTop: 4 }}>{s.name}</h2>
-                  {s.description && <p style={{ color: 'var(--ink-soft)', marginTop: 4 }}>{s.description}</p>}
+                  <div className="eyebrow">{s.dishes.length > 1 ? t("{length} plats", { length: s.dishes.length }) : t("{length} plat", { length: s.dishes.length })}</div>
+                  <h2 dir="auto" style={{ fontSize: 'clamp(1.7rem, 4vw, 2.3rem)', marginTop: 4 }}>{s.name}</h2>
+                  {s.description && <p dir="auto" style={{ color: 'var(--ink-soft)', marginTop: 4 }}>{s.description}</p>}
                 </div>
                 <div style={{ flex: 1, height: 1, background: 'var(--line)', marginBottom: 12 }} />
               </div>
@@ -218,19 +222,19 @@ export default function RestaurantMenu({ slug }) {
         <section style={{ background: 'white', borderTop: '1px solid var(--line)' }}>
           <div style={{ maxWidth: 1100, margin: '0 auto', padding: '3.5rem 1rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '2rem', alignItems: 'center' }}>
             <Reveal>
-              <div className="eyebrow">Nous trouver</div>
+              <div className="eyebrow">{t("Nous trouver")}</div>
               <h2 style={{ fontSize: 'clamp(1.8rem, 4vw, 2.4rem)', margin: '0.4rem 0 1rem' }}>{restaurant.name}</h2>
               {restaurant.location?.address && <p style={{ display: 'flex', gap: 8, color: 'var(--ink-soft)', marginBottom: '0.6rem' }}><MapPin size={18} style={{ flexShrink: 0, marginTop: 3 }} /> {restaurant.location.address}</p>}
               {restaurant.phone && <p style={{ display: 'flex', gap: 8, color: 'var(--ink-soft)', marginBottom: '1.4rem' }}><Phone size={18} style={{ flexShrink: 0, marginTop: 3 }} /> {restaurant.phone}</p>}
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                {maps && <a href={maps.directions} target="_blank" rel="noreferrer" className="btn-primary"><Navigation size={17} /> Itinéraire</a>}
-                {restaurant.phone && <a href={`tel:${restaurant.phone}`} className="btn-ghost"><Phone size={17} /> Appeler</a>}
-                {maps && <a href={maps.open} target="_blank" rel="noreferrer" className="btn-ghost"><ExternalLink size={16} /> Google Maps</a>}
+                {maps && <a href={maps.directions} target="_blank" rel="noreferrer" className="btn-primary"><Navigation size={17} /> {t("Itinéraire")}</a>}
+                {restaurant.phone && <a href={`tel:${restaurant.phone}`} className="btn-ghost"><Phone size={17} /> {t("Appeler")}</a>}
+                {maps && <a href={maps.open} target="_blank" rel="noreferrer" className="btn-ghost"><ExternalLink size={16} /> {t("Google Maps")}</a>}
               </div>
             </Reveal>
             {maps && (
               <Reveal delay={0.1}>
-                <iframe title={`Plan — ${restaurant.name}`} src={maps.embed} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
+                <iframe title={t("Plan — {name}", { name: restaurant.name })} src={maps.embed} loading="lazy" referrerPolicy="no-referrer-when-downgrade"
                   style={{ width: '100%', height: 340, border: 0, borderRadius: 24, boxShadow: 'var(--shadow-float)' }} />
               </Reveal>
             )}
@@ -239,7 +243,7 @@ export default function RestaurantMenu({ slug }) {
       )}
 
       <footer style={{ textAlign: 'center', padding: '2rem 1rem 6rem', color: 'var(--ink-soft)', fontSize: '0.82rem' }}>
-        © {new Date().getFullYear()} {restaurant?.name} · <Link href="/" style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Box size={13} /> Menu3D</Link>
+        © {new Date().getFullYear()} {restaurant?.name} · <Link href="/" style={{ fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: 4 }}><Box size={13} /> {t("Menu3D")}</Link>
       </footer>
 
       {/* Floating cart */}
@@ -248,7 +252,7 @@ export default function RestaurantMenu({ slug }) {
           <motion.button type="button" onClick={() => setIsCartOpen(true)}
             initial={{ y: 90, x: '-50%', opacity: 0 }} animate={{ y: 0, x: '-50%', opacity: 1 }} exit={{ y: 90, x: '-50%', opacity: 0 }} transition={{ type: 'spring', stiffness: 320, damping: 28 }}
             style={{ position: 'fixed', bottom: 18, left: '50%', zIndex: 120, display: 'flex', alignItems: 'center', gap: '1rem', padding: '0.85rem 0.9rem 0.85rem 1.3rem', borderRadius: 999, background: '#1a1a1a', color: 'white', boxShadow: 'var(--shadow-float)', whiteSpace: 'nowrap', fontWeight: 700 }}>
-            <ShoppingBag size={18} /> Mon panier · {cartCount} article{cartCount > 1 ? 's' : ''}
+            <ShoppingBag size={18} /> {cartCount > 1 ? t("Mon panier · {cartCount} articles", { cartCount }) : t("Mon panier · {cartCount} article", { cartCount })}
             <span style={{ background: 'var(--brand)', color: 'var(--brand-ink)', borderRadius: 999, padding: '0.35rem 0.8rem' }}>{cartTotal.toFixed(2)} {currency}</span>
           </motion.button>
         )}

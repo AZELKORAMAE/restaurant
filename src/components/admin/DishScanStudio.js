@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X, Camera, Check, RotateCcw, Upload, Timer, Trash2, Sun, Layers, Hand, AlertTriangle } from 'lucide-react';
 import { compressImage, uploadFile } from '@/lib/upload-client';
+import { useI18n } from '@/i18n/client';
 
 const SEGMENTS = 24;            // one photo every 15° around the dish
 const PASSES = [
@@ -55,6 +56,7 @@ const TIPS = [
  * so it is easy to see which sides of the dish are still missing.
  */
 export default function DishScanStudio({ onClose, onDone, initialPhotos = [], minPhotos = 8 }) {
+    const { t } = useI18n();
     const MIN = minPhotos;
     const [intro, setIntro] = useState(true);
     const [warning, setWarning] = useState('');
@@ -74,7 +76,7 @@ export default function DishScanStudio({ onClose, onDone, initialPhotos = [], mi
         let cancelled = false;
         (async () => {
             if (!navigator.mediaDevices?.getUserMedia) {
-                setError('Caméra indisponible dans ce navigateur (le site doit être en HTTPS). Utilisez « Importer des photos ».');
+                setError(t("Caméra indisponible dans ce navigateur (le site doit être en HTTPS). Utilisez « Importer des photos »."));
                 return;
             }
             try {
@@ -89,7 +91,7 @@ export default function DishScanStudio({ onClose, onDone, initialPhotos = [], mi
                     await videoRef.current.play().catch(() => {});
                 }
             } catch {
-                setError("Accès à la caméra refusé. Autorisez la caméra ou importez des photos.");
+                setError(t("Accès à la caméra refusé. Autorisez la caméra ou importez des photos."));
             }
         })();
         return () => {
@@ -130,7 +132,7 @@ export default function DishScanStudio({ onClose, onDone, initialPhotos = [], mi
         canvas.getContext('2d').drawImage(video, 0, 0);
         const issue = verdict(measure(canvas));
         if (issue) {
-            setWarning(`Photo ${issue} — ${issue === 'floue' ? 'tenez le téléphone immobile' : 'ajustez la lumière'}.`);
+            setWarning(issue === 'floue' ? t('Photo floue — tenez le téléphone immobile.') : t('Photo {issue} — ajustez la lumière.', { issue: t(issue) }));
             navigator.vibrate?.([40, 40, 40]);
             if (autoMode) return; // rafale : on ignore la photo ratée
         } else setWarning('');
@@ -174,7 +176,7 @@ export default function DishScanStudio({ onClose, onDone, initialPhotos = [], mi
             }
             onDone([...initialPhotos, ...urls]);
         } catch (err) {
-            alert("Erreur pendant l'envoi des photos : " + err.message);
+            alert(t("Erreur pendant l'envoi des photos : {message}", { message: err.message }));
             setUploading(null);
         }
     };
@@ -189,10 +191,10 @@ export default function DishScanStudio({ onClose, onDone, initialPhotos = [], mi
         <div style={{ position: 'fixed', inset: 0, zIndex: 3000, background: '#000', color: 'white', display: 'flex', flexDirection: 'column' }}>
             {/* Top bar */}
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0.8rem 1rem', background: 'rgba(0,0,0,0.6)', zIndex: 2 }}>
-                <button type="button" onClick={onClose} aria-label="Fermer" style={{ color: 'white' }}><X size={26} /></button>
+                <button type="button" onClick={onClose} aria-label={t("Fermer")} style={{ color: 'white' }}><X size={26} /></button>
                 <div style={{ textAlign: 'center' }}>
-                    <div style={{ fontWeight: 800 }}>Scanner le plat · {PASSES[pass].label}</div>
-                    <div style={{ fontSize: '0.75rem', opacity: 0.75 }}>{PASSES[pass].hint}</div>
+                    <div style={{ fontWeight: 800 }}>{t("Scanner le plat · {label}", { label: t(PASSES[pass].label) })}</div>
+                    <div style={{ fontSize: '0.75rem', opacity: 0.75 }}>{t(PASSES[pass].hint)}</div>
                 </div>
                 <div style={{ fontWeight: 800, fontSize: '0.9rem', color: total >= TARGET ? '#4ade80' : 'var(--glovo-yellow)' }}>{total}/{TARGET}</div>
             </div>
@@ -218,8 +220,8 @@ export default function DishScanStudio({ onClose, onDone, initialPhotos = [], mi
 
                 <div style={{ position: 'absolute', bottom: '0.8rem', left: '1rem', right: '1rem', textAlign: 'center', fontSize: '0.8rem', background: 'rgba(0,0,0,0.5)', borderRadius: '0.8rem', padding: '0.5rem' }}>
                     {warning ? <span style={{ color: '#fbbf24', fontWeight: 700 }}>{warning}</span> : error || (hasCompass
-                        ? 'Tournez autour du plat : chaque segment devient vert quand l’angle est photographié.'
-                        : 'Gardez le plat dans le cercle et faites le tour complet, une photo tous les petits pas.')}
+                        ? t("Tournez autour du plat : chaque segment devient vert quand l’angle est photographié.")
+                        : t("Gardez le plat dans le cercle et faites le tour complet, une photo tous les petits pas."))}
                 </div>
             </div>
 
@@ -228,8 +230,8 @@ export default function DishScanStudio({ onClose, onDone, initialPhotos = [], mi
                 <div style={{ display: 'flex', gap: '0.4rem', overflowX: 'auto', padding: '0.5rem 1rem', background: '#111' }}>
                     {shots.map((s, i) => (
                         <div key={i} style={{ position: 'relative', flexShrink: 0 }}>
-                            <img src={s.preview} alt="" title={s.issue ? `Photo ${s.issue}` : ''} style={{ width: 52, height: 52, objectFit: 'cover', borderRadius: 8, opacity: s.pass === pass ? 1 : 0.5, outline: s.issue ? '3px solid #ef4444' : 'none' }} />
-                            <button type="button" onClick={() => removeShot(i)} aria-label="Supprimer" style={{ position: 'absolute', top: -4, right: -4, background: '#ef4444', color: 'white', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Trash2 size={10} /></button>
+                            <img src={s.preview} alt="" title={s.issue ? t("Photo {issue}", { issue: t(s.issue) }) : ''} style={{ width: 52, height: 52, objectFit: 'cover', borderRadius: 8, opacity: s.pass === pass ? 1 : 0.5, outline: s.issue ? '3px solid #ef4444' : 'none' }} />
+                            <button type="button" onClick={() => removeShot(i)} aria-label={t("Supprimer")} style={{ position: 'absolute', top: -4, right: -4, background: '#ef4444', color: 'white', borderRadius: '50%', width: 18, height: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}><Trash2 size={10} /></button>
                         </div>
                     ))}
                 </div>
@@ -237,24 +239,24 @@ export default function DishScanStudio({ onClose, onDone, initialPhotos = [], mi
 
             {badCount > 0 && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '0.4rem 1rem', background: '#111', fontSize: '0.8rem', color: '#fca5a5' }}>
-                    <AlertTriangle size={15} /> {badCount} photo(s) à refaire (cadre rouge)
-                    <button type="button" onClick={() => setShots((prev) => prev.filter((s) => !s.issue))} style={{ marginLeft: 'auto', color: 'white', textDecoration: 'underline' }}>Retirer</button>
+                    <AlertTriangle size={15} /> {t("{badCount} photo(s) à refaire (cadre rouge)", { badCount })}
+                    <button type="button" onClick={() => setShots((prev) => prev.filter((s) => !s.issue))} style={{ marginLeft: 'auto', color: 'white', textDecoration: 'underline' }}>{t("Retirer")}</button>
                 </div>
             )}
 
             {intro && (
                 <div style={{ position: 'absolute', inset: 0, zIndex: 5, background: 'rgba(10,10,10,0.92)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.2rem' }}>
                     <div style={{ maxWidth: 440, width: '100%' }}>
-                        <h2 style={{ fontSize: '1.5rem', marginBottom: '0.4rem' }}>Un scan digne d’une vitrine</h2>
-                        <p style={{ opacity: 0.75, marginBottom: '1.2rem', fontSize: '0.9rem' }}>30 secondes de préparation font toute la différence sur la table du client.</p>
-                        {TIPS.map(([Icon, t, d]) => (
-                            <div key={t} style={{ display: 'flex', gap: 12, marginBottom: '0.9rem' }}>
+                        <h2 style={{ fontSize: '1.5rem', marginBottom: '0.4rem' }}>{t("Un scan digne d’une vitrine")}</h2>
+                        <p style={{ opacity: 0.75, marginBottom: '1.2rem', fontSize: '0.9rem' }}>{t("30 secondes de préparation font toute la différence sur la table du client.")}</p>
+                        {TIPS.map(([Icon, title, d]) => (
+                            <div key={title} style={{ display: 'flex', gap: 12, marginBottom: '0.9rem' }}>
                                 <span style={{ width: 38, height: 38, borderRadius: 12, background: 'rgba(255,194,68,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}><Icon size={20} color="#FFC244" /></span>
-                                <div><strong>{t}</strong><div style={{ fontSize: '0.85rem', opacity: 0.75 }}>{d}</div></div>
+                                <div><strong>{t(title)}</strong><div style={{ fontSize: '0.85rem', opacity: 0.75 }}>{t(d)}</div></div>
                             </div>
                         ))}
-                        <p style={{ fontSize: '0.82rem', opacity: 0.75, margin: '0.4rem 0 1.2rem' }}>Objectif : {TARGET} photos nettes (minimum {MIN}). Les photos floues ou mal éclairées sont signalées automatiquement.</p>
-                        <button type="button" onClick={() => setIntro(false)} className="btn-primary" style={{ width: '100%', justifyContent: 'center' }}>Commencer le scan</button>
+                        <p style={{ fontSize: '0.82rem', opacity: 0.75, margin: '0.4rem 0 1.2rem' }}>{t("Objectif : {TARGET} photos nettes (minimum {MIN}). Les photos floues ou mal éclairées sont signalées automatiquement.", { TARGET, MIN })}</p>
+                        <button type="button" onClick={() => setIntro(false)} className="btn-primary" style={{ width: '100%', justifyContent: 'center' }}>{t("Commencer le scan")}</button>
                     </div>
                 </div>
             )}
@@ -263,26 +265,26 @@ export default function DishScanStudio({ onClose, onDone, initialPhotos = [], mi
             <div style={{ padding: '1rem 1rem calc(1rem + env(safe-area-inset-bottom))', background: '#111', display: 'grid', gridTemplateColumns: '1fr auto 1fr', alignItems: 'center', gap: '1rem' }}>
                 <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <label style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: '0.65rem', gap: 2, cursor: 'pointer' }}>
-                        <Upload size={22} /> Importer
+                        <Upload size={22} /> {t("Importer")}
                         <input type="file" accept="image/*" multiple hidden onChange={importFiles} />
                     </label>
                     <button type="button" onClick={() => setAutoMode((v) => !v)} disabled={!!error} style={{ color: autoMode ? 'var(--glovo-yellow)' : 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: '0.65rem', gap: 2 }}>
-                        <Timer size={22} /> {autoMode ? 'Auto ON' : 'Auto'}
+                        <Timer size={22} /> {autoMode ? t("Auto ON") : t("Auto")}
                     </button>
                 </div>
 
-                <button type="button" onClick={capture} disabled={!!error} aria-label="Prendre la photo" style={{ width: 74, height: 74, borderRadius: '50%', border: '5px solid white', background: autoMode ? 'var(--glovo-yellow)' : 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
+                <button type="button" onClick={capture} disabled={!!error} aria-label={t("Prendre la photo")} style={{ width: 74, height: 74, borderRadius: '50%', border: '5px solid white', background: autoMode ? 'var(--glovo-yellow)' : 'rgba(255,255,255,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white' }}>
                     <Camera size={28} />
                 </button>
 
                 <div style={{ display: 'flex', gap: '0.5rem', justifyContent: 'flex-end' }}>
                     {pass < PASSES.length - 1 && (
                         <button type="button" onClick={() => { setPass(pass + 1); setAutoMode(false); }} style={{ color: 'white', display: 'flex', flexDirection: 'column', alignItems: 'center', fontSize: '0.65rem', gap: 2 }}>
-                            <RotateCcw size={22} /> Hauteur suiv.
+                            <RotateCcw size={22} /> {t("Hauteur suiv.")}
                         </button>
                     )}
                     <button type="button" onClick={finish} disabled={total < MIN || uploading !== null} style={{ background: total >= MIN ? '#22c55e' : '#444', color: 'white', borderRadius: '1rem', padding: '0.6rem 0.9rem', fontWeight: 800, display: 'flex', alignItems: 'center', gap: 4 }}>
-                        <Check size={18} /> {uploading !== null ? `${Math.round(uploading * 100)}%` : 'Terminer'}
+                        <Check size={18} /> {uploading !== null ? `${Math.round(uploading * 100)}%` : t("Terminer")}
                     </button>
                 </div>
             </div>
