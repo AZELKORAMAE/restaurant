@@ -1,7 +1,9 @@
 "use client";
 import { useEffect, useRef, useState } from 'react';
+import { useI18n } from '@/i18n/client';
 
 export default function DishPhotoReview({ file, onAccept, onCancel, busy }) {
+    const { t } = useI18n();
     const canvas = useRef(null);
     const [image, setImage] = useState(null);
     const [zoom, setZoom] = useState(1);
@@ -13,7 +15,7 @@ export default function DishPhotoReview({ file, onAccept, onCancel, busy }) {
         const url = URL.createObjectURL(file);
         const img = new Image();
         img.onload = () => setImage(img);
-        img.onerror = () => setError('Cette photo ne peut pas être ouverte.');
+        img.onerror = () => setError(t("Cette photo ne peut pas être ouverte."));
         img.src = url;
         return () => { img.onload = img.onerror = null; URL.revokeObjectURL(url); };
     }, [file]);
@@ -28,8 +30,8 @@ export default function DishPhotoReview({ file, onAccept, onCancel, busy }) {
 
     return (
         <section style={{ marginBlock: '1rem' }}>
-            <h4>Cadrer la photo</h4>
-            <p>La partie visible dans ce cadre sera affichée dans le menu.</p>
+            <h4>{t("Cadrer la photo")}</h4>
+            <p>{t("La partie visible dans ce cadre sera affichée dans le menu.")}</p>
             <canvas ref={canvas} width="1200" height="960" style={{ width: '100%', maxWidth: 480, height: 'auto', display: 'block', borderRadius: 12 }} />
             {[[ 'Zoom', zoom, setZoom, 1, 3, .05 ], ['Horizontal', x, setX, 0, 100, 1], ['Vertical', y, setY, 0, 100, 1]].map(([text, value, change, min, max, step]) => (
                 <label key={text} style={{ display: 'flex', gap: 12, alignItems: 'center', marginBlock: 8 }}>
@@ -38,8 +40,8 @@ export default function DishPhotoReview({ file, onAccept, onCancel, busy }) {
             ))}
             {error && <p role="alert">{error}</p>}
             <div style={{ display: 'flex', gap: 16 }}>
-                <button type="button" className="btn-primary" disabled={!image || busy} onClick={() => canvas.current.toBlob(blob => blob ? onAccept(blob) : setError('Impossible de préparer la photo.'), 'image/jpeg', .88)}>{busy ? 'Envoi…' : 'Utiliser ce cadrage'}</button>
-                <button type="button" disabled={busy} onClick={onCancel}>Ignorer</button>
+                <button type="button" className="btn-primary" disabled={!image || busy} onClick={() => canvas.current.toBlob(blob => blob ? onAccept(blob) : setError(t("Impossible de préparer la photo.")), 'image/jpeg', .88)}>{busy ? t("Envoi…") : t("Utiliser ce cadrage")}</button>
+                <button type="button" disabled={busy} onClick={onCancel}>{t("Ignorer")}</button>
             </div>
         </section>
     );

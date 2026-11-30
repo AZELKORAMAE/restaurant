@@ -11,8 +11,11 @@ import CollectionForm from '@/components/admin/CollectionForm';
 import SupplementForm from '@/components/admin/SupplementForm';
 import ExpenseForm from '@/components/admin/ExpenseForm';
 import { useRef } from 'react';
+import { useI18n, rich } from '@/i18n/client';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 export default function AdminDashboard() {
+    const { t } = useI18n();
     const [activeTab, setActiveTab] = useState('orders');
     const [restaurant, setRestaurant] = useState(null);
     const [features, setFeatures] = useState({});
@@ -160,18 +163,18 @@ export default function AdminDashboard() {
                 setShowDishForm(false);
                 setEditingDish(null);
                 fetchData();
-                alert(editingDish ? 'Plat mis à jour !' : 'Plat ajouté !');
+                alert(t(editingDish ? 'Plat mis à jour !' : 'Plat ajouté !'));
             } else {
-                alert(`Erreur: ${json.error || 'Erreur lors de la sauvegarde du plat'}`);
+                alert(t("Erreur: {n}", { n: json.error || 'Erreur lors de la sauvegarde du plat' }));
             }
         } catch (err) {
             console.error("Error creating/updating dish:", err);
-            alert("Erreur serveur");
+            alert(t("Erreur serveur"));
         }
     };
 
     const handleDeleteDish = async (id) => {
-        if (!confirm('Supprimer ce plat ?')) return;
+        if (!confirm(t("Supprimer ce plat ?"))) return;
         try {
             const res = await fetch(`/api/dishes/${id}`, { method: 'DELETE' });
             const json = await res.json();
@@ -185,7 +188,7 @@ export default function AdminDashboard() {
 
     const handleCreateCollection = async (collectionData) => {
         if (!collectionData.image) {
-            alert("Erreur: L'image est obligatoire pour une collection.");
+            alert(t("Erreur: L'image est obligatoire pour une collection."));
             return;
         }
         try {
@@ -202,9 +205,9 @@ export default function AdminDashboard() {
                 setShowCollectionForm(false);
                 setEditingCollection(null);
                 fetchData();
-                alert(editingCollection ? 'Collection mise à jour !' : 'Collection ajoutée !');
+                alert(t(editingCollection ? 'Collection mise à jour !' : 'Collection ajoutée !'));
             } else {
-                alert(`Erreur: ${json.error || 'Erreur lors de la sauvegarde de la collection'}`);
+                alert(t("Erreur: {n}", { n: json.error || 'Erreur lors de la sauvegarde de la collection' }));
             }
         } catch (err) {
             console.error("Error creating/updating collection:", err);
@@ -212,7 +215,7 @@ export default function AdminDashboard() {
     };
 
     const handleDeleteCollection = async (id) => {
-        if (!confirm('Supprimer cette collection ? Tous les plats associés n\'auront plus de collection.')) return;
+        if (!confirm(t("Supprimer cette collection ? Tous les plats associés n'auront plus de collection."))) return;
         try {
             const res = await fetch(`/api/collections/${id}`, { method: 'DELETE' });
             const json = await res.json();
@@ -237,9 +240,9 @@ export default function AdminDashboard() {
                 setShowSupplementForm(false);
                 setEditingSupplement(null);
                 fetchData();
-                alert(editingSupplement ? 'Supplément mis à jour !' : 'Supplément ajouté !');
+                alert(t(editingSupplement ? 'Supplément mis à jour !' : 'Supplément ajouté !'));
             } else {
-                alert(`Erreur: ${json.error || 'Erreur lors de la sauvegarde du supplément'}`);
+                alert(t("Erreur: {n}", { n: json.error || 'Erreur lors de la sauvegarde du supplément' }));
             }
         } catch (err) {
             console.error("Error creating/updating supplement:", err);
@@ -247,7 +250,7 @@ export default function AdminDashboard() {
     };
 
     const handleDeleteSupplement = async (id) => {
-        if (!confirm('Supprimer ce supplément ?')) return;
+        if (!confirm(t("Supprimer ce supplément ?"))) return;
         try {
             const res = await fetch(`/api/supplements/${id}`, { method: 'DELETE' });
             const json = await res.json();
@@ -272,9 +275,9 @@ export default function AdminDashboard() {
                 setShowTableForm(false);
                 setEditingTable(null);
                 fetchData();
-                alert(editingTable ? 'Table mise à jour !' : 'Table ajoutée !');
+                alert(t(editingTable ? 'Table mise à jour !' : 'Table ajoutée !'));
             } else {
-                alert(`Erreur: ${json.error || 'Erreur lors de la sauvegarde de la table'}`);
+                alert(t("Erreur: {n}", { n: json.error || 'Erreur lors de la sauvegarde de la table' }));
             }
         } catch (err) {
             console.error("Error creating/updating table:", err);
@@ -282,7 +285,7 @@ export default function AdminDashboard() {
     };
 
     const handleDeleteTable = async (id) => {
-        if (!confirm('Supprimer cette table ?')) return;
+        if (!confirm(t("Supprimer cette table ?"))) return;
         try {
             const res = await fetch(`/api/tables/${id}`, { method: 'DELETE' });
             const json = await res.json();
@@ -320,9 +323,9 @@ export default function AdminDashboard() {
                 <body>
                     <div class="container">
                         <h2>${(restaurant?.name || '').replace(/</g, '&lt;')}</h2>
-                        <h1>TABLE ${tableNumber}</h1>
+                        <h1>${t('TABLE {n}', { n: tableNumber })}</h1>
                         <div>${qrSvg}</div>
-                        <p>Scannez pour voir le menu<br/>et nos plats en 3D sur votre table</p>
+                        <p>${t('Scannez pour voir le menu')}<br/>${t('et nos plats en 3D sur votre table')}</p>
                     </div>
                     <script>
                         window.onload = () => {
@@ -348,7 +351,7 @@ export default function AdminDashboard() {
                 setShowExpenseForm(false);
                 fetchData();
             } else {
-                alert(`Erreur: ${json.error}`);
+                alert(t("Erreur: {error}", { error: json.error }));
             }
         } catch (err) {
             console.error("Error creating expense:", err);
@@ -368,7 +371,7 @@ export default function AdminDashboard() {
             });
             if (!res.ok) {
                 setDishes(originalDishes);
-                alert("Erreur lors de la mise à jour");
+                alert(t("Erreur lors de la mise à jour"));
             }
         } catch (err) {
             setDishes(originalDishes);
@@ -389,7 +392,7 @@ export default function AdminDashboard() {
             });
             if (!res.ok) {
                 setCollections(originalCollections);
-                alert("Erreur lors de la mise à jour");
+                alert(t("Erreur lors de la mise à jour"));
             }
         } catch (err) {
             setCollections(originalCollections);
@@ -410,7 +413,7 @@ export default function AdminDashboard() {
             });
             if (!res.ok) {
                 setSupplements(originalSupplements);
-                alert("Erreur lors de la mise à jour");
+                alert(t("Erreur lors de la mise à jour"));
             }
         } catch (err) {
             setSupplements(originalSupplements);
@@ -419,18 +422,18 @@ export default function AdminDashboard() {
     };
 
     const handleDeleteExpense = async (id) => {
-        if (!confirm('Supprimer cette dépense ?')) return;
+        if (!confirm(t("Supprimer cette dépense ?"))) return;
         try {
             const res = await fetch(`/api/expenses/${id}`, { method: 'DELETE' });
             const json = await res.json();
             if (json.success) {
                 fetchData();
             } else {
-                alert("Erreur: " + (json.error || "Impossible de supprimer"));
+                alert(t("Erreur: {n}", { n: json.error || "Impossible de supprimer" }));
             }
         } catch (err) {
             console.error("Delete error", err);
-            alert("Erreur réseau ou serveur");
+            alert(t("Erreur réseau ou serveur"));
         }
     };
 
@@ -527,10 +530,10 @@ export default function AdminDashboard() {
                     marginBottom: '3rem',
                     padding: '0 1rem'
                 }}>
-                    {restaurant?.name || 'ADMIN PANEL'}
+                    {restaurant?.name || t("ADMIN PANEL")}
                     {restaurant && (
                         <a href={`/r/${restaurant.slug}`} target="_blank" rel="noreferrer" style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.75rem', color: '#9ca3af', fontWeight: 600, marginTop: 4 }}>
-                            <ExternalLink size={12} /> Voir mon menu
+                            <ExternalLink size={12} /> {t("Voir mon menu")}
                         </a>
                     )}
                 </div>
@@ -550,9 +553,9 @@ export default function AdminDashboard() {
                         }}
                     >
                         <ShoppingBag size={20} />
-                        Commandes
+                        {t("Commandes")}
                         {orders.filter(o => o.status === 'pending').length > 0 && (
-                            <span style={{ marginLeft: 'auto', backgroundColor: '#ef4444', color: 'white', borderRadius: '50%', width: '20px', height: '20px', display: 'flex', alignItems: 'center', justifyItems: 'center', fontSize: '0.7rem' }}>
+                            <span style={{ marginInlineStart: 'auto', backgroundColor: '#ef4444', color: 'white', borderRadius: '50%', width: '20px', height: '20px', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.7rem' }}>
                                 {orders.filter(o => o.status === 'pending').length}
                             </span>
                         )}
@@ -572,7 +575,7 @@ export default function AdminDashboard() {
                         }}
                     >
                         <UtensilsCrossed size={20} />
-                        Menu (Plats)
+                        {t("Menu (Plats)")}
                     </button>
 
                     <button
@@ -589,7 +592,7 @@ export default function AdminDashboard() {
                         }}
                     >
                         <LayoutDashboard size={20} />
-                        Collections
+                        {t("Collections")}
                     </button>
 
                     <button
@@ -606,7 +609,7 @@ export default function AdminDashboard() {
                         }}
                     >
                         <Plus size={20} />
-                        Suppléments
+                        {t("Suppléments")}
                     </button>
 
                     <button
@@ -623,7 +626,7 @@ export default function AdminDashboard() {
                         }}
                     >
                         <Table2 size={20} />
-                        Tables & QR
+                        {t("Tables & QR")}
                     </button>
 
                     <button
@@ -640,7 +643,7 @@ export default function AdminDashboard() {
                         }}
                     >
                         <Store size={20} />
-                        Mon restaurant
+                        {t("Mon restaurant")}
                     </button>
                     <button
                         onClick={() => setActiveTab('subscription')}
@@ -656,8 +659,8 @@ export default function AdminDashboard() {
                         }}
                     >
                         <Crown size={20} />
-                        Abonnement
-                        {access?.subscription?.warn && <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#ef4444', marginLeft: 'auto' }} />}
+                        {t("Abonnement")}
+                        {access?.subscription?.warn && <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#ef4444', marginInlineStart: 'auto' }} />}
                     </button>
                     <button
                         onClick={() => setActiveTab('finance')}
@@ -673,10 +676,11 @@ export default function AdminDashboard() {
                         }}
                     >
                         <Wallet size={20} />
-                        Finance
+                        {t("Finance")}
                     </button>
                 </nav>
 
+                <div className="sidebar-lang"><LanguageSwitcher tone="light" compact up /></div>
                 <button
                     onClick={logout}
                     style={{
@@ -689,7 +693,7 @@ export default function AdminDashboard() {
                     }}
                 >
                     <LogOut size={20} />
-                    Déconnexion
+                    {t("Déconnexion")}
                 </button>
             </aside>
 
@@ -698,8 +702,8 @@ export default function AdminDashboard() {
                 {actingAdmin && (
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', flexWrap: 'wrap', background: '#1a1a1a', color: 'white', padding: '0.8rem 1rem', borderRadius: '1rem', marginBottom: '1.2rem' }}>
                         <ShieldCheck size={20} color="var(--tabli-mint)" />
-                        <span style={{ flex: 1 }}>Mode administrateur : vous gérez <strong>{restaurant?.name}</strong> avec l’interface du gérant.</span>
-                        <button onClick={leaveAdminMode} style={{ background: 'var(--tabli-mint)', color: '#1a1a1a', fontWeight: 800, padding: '0.5rem 1rem', borderRadius: '0.7rem' }}>Retour à l’administration</button>
+                        <span style={{ flex: 1 }}>{rich(t("Mode administrateur : vous gérez {restaurant} avec l’interface du gérant."), { restaurant: <strong dir="auto">{restaurant?.name}</strong> })}</span>
+                        <button onClick={leaveAdminMode} style={{ background: 'var(--tabli-mint)', color: '#1a1a1a', fontWeight: 800, padding: '0.5rem 1rem', borderRadius: '0.7rem' }}>{t("Retour à l’administration")}</button>
                     </div>
                 )}
                 {access?.subscription?.warn && !actingAdmin && activeTab !== 'subscription' && (
@@ -709,55 +713,55 @@ export default function AdminDashboard() {
                     }}>
                         <AlertTriangle size={20} />
                         <span style={{ flex: 1, fontWeight: 600 }}>
-                            {access.subscription.state === 'expired' ? 'Votre abonnement a expiré : votre menu est hors ligne.'
-                                : access.subscription.state === 'grace' ? `Abonnement expiré — votre menu sera suspendu dans ${access.subscription.graceDaysLeft} jour(s).`
-                                    : `Votre ${access.subscription.state === 'trial' ? 'essai' : 'abonnement'} se termine dans ${access.subscription.daysLeft} jour(s).`}
+                            {access.subscription.state === 'expired' ? t("Votre abonnement a expiré : votre menu est hors ligne.")
+                                : access.subscription.state === 'grace' ? t("Abonnement expiré — votre menu sera suspendu dans {graceDaysLeft} jour(s).", { graceDaysLeft: access.subscription.graceDaysLeft })
+                                    : (access.subscription.state === 'trial' ? t("Votre essai se termine dans {daysLeft} jour(s).", { daysLeft: access.subscription.daysLeft }) : t("Votre abonnement se termine dans {daysLeft} jour(s).", { daysLeft: access.subscription.daysLeft }))}
                         </span>
-                        <button onClick={() => setActiveTab('subscription')} style={{ background: '#1a1a1a', color: 'white', fontWeight: 700, padding: '0.5rem 1rem', borderRadius: '0.7rem' }}>Renouveler</button>
+                        <button onClick={() => setActiveTab('subscription')} style={{ background: '#1a1a1a', color: 'white', fontWeight: 700, padding: '0.5rem 1rem', borderRadius: '0.7rem' }}>{t("Renouveler")}</button>
                     </div>
                 )}
                 <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', gap: '1rem', flexWrap: 'wrap' }}>
                     <h1 style={{ fontSize: '1.8rem', fontWeight: 700 }}>
-                        {activeTab === 'orders' && 'Gestion des Commandes'}
-                        {activeTab === 'dishes' && 'Gestion du Menu'}
-                        {activeTab === 'collections' && 'Gestion des Collections'}
-                        {activeTab === 'supplements' && 'Gestion des Suppléments'}
-                        {activeTab === 'tables' && 'Gestion des Tables'}
-                        {activeTab === 'finance' && 'Finance'}
-                        {activeTab === 'restaurant' && 'Mon restaurant'}
-                        {activeTab === 'subscription' && 'Abonnement'}
+                        {activeTab === 'orders' && t("Gestion des Commandes")}
+                        {activeTab === 'dishes' && t("Gestion du Menu")}
+                        {activeTab === 'collections' && t("Gestion des Collections")}
+                        {activeTab === 'supplements' && t("Gestion des Suppléments")}
+                        {activeTab === 'tables' && t("Gestion des Tables")}
+                        {activeTab === 'finance' && t("Finance")}
+                        {activeTab === 'restaurant' && t("Mon restaurant")}
+                        {activeTab === 'subscription' && t("Abonnement")}
                     </h1>
 
                     {activeTab === 'dishes' && !locked && (
                         <div style={{ display: 'flex', alignItems: 'center', gap: '0.8rem', flexWrap: 'wrap' }}>
                             {access && (access.maxDishes != null || access.max3d != null) && (
                                 <span style={{ fontSize: '0.8rem', color: 'var(--glovo-gray)', fontWeight: 600 }}>
-                                    {dishes.length}{access.maxDishes != null ? `/${access.maxDishes}` : ''} plats · {dishes.filter(d => d.model3d?.status === 'ready').length}{access.max3d != null ? `/${access.max3d}` : ''} en 3D
+                                    {t("{dishes} plats · {d3} en 3D", { dishes: `${dishes.length}${access.maxDishes != null ? `/${access.maxDishes}` : ''}`, d3: `${dishes.filter(d => d.model3d?.status === 'ready').length}${access.max3d != null ? `/${access.max3d}` : ''}` })}
                                 </span>
                             )}
                             <button className="btn-primary" onClick={() => setShowDishForm(true)}>
-                                <Plus size={20} /> Nouveau Plat
+                                <Plus size={20} /> {t("Nouveau Plat")}
                             </button>
                         </div>
                     )}
                     {activeTab === 'collections' && !locked && (
                         <button className="btn-primary" onClick={() => setShowCollectionForm(true)}>
-                            <Plus size={20} /> Nouvelle Collection
+                            <Plus size={20} /> {t("Nouvelle Collection")}
                         </button>
                     )}
                     {activeTab === 'supplements' && !locked && (
                         <button className="btn-primary" onClick={() => setShowSupplementForm(true)}>
-                            <Plus size={20} /> Nouveau Supplément
+                            <Plus size={20} /> {t("Nouveau Supplément")}
                         </button>
                     )}
                     {activeTab === 'tables' && !locked && (
                         <button className="btn-primary" onClick={() => setShowTableForm(true)}>
-                            <Plus size={20} /> Nouvelle Table
+                            <Plus size={20} /> {t("Nouvelle Table")}
                         </button>
                     )}
                     {activeTab === 'finance' && (
                         <button className="btn-primary" onClick={() => setShowExpenseForm(true)}>
-                            <Plus size={20} /> Ajouter une Dépense
+                            <Plus size={20} /> {t("Ajouter une Dépense")}
                         </button>
                     )}
                 </header>
@@ -768,11 +772,11 @@ export default function AdminDashboard() {
                             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                                 <thead style={{ backgroundColor: '#f3f4f6', borderBottom: '1px solid #e5e7eb' }}>
                                     <tr>
-                                        <th style={{ padding: '1rem', textAlign: 'left' }}>Id</th>
-                                        <th style={{ padding: '1rem', textAlign: 'left' }}>Client / Table</th>
-                                        <th style={{ padding: '1rem', textAlign: 'left' }}>Total</th>
-                                        <th style={{ padding: '1rem', textAlign: 'left' }}>Statut</th>
-                                        <th style={{ padding: '1rem', textAlign: 'left' }}>Actions</th>
+                                        <th style={{ padding: '1rem', textAlign: 'start' }}>{t("Id")}</th>
+                                        <th style={{ padding: '1rem', textAlign: 'start' }}>{t("Client / Table")}</th>
+                                        <th style={{ padding: '1rem', textAlign: 'start' }}>{t("Total")}</th>
+                                        <th style={{ padding: '1rem', textAlign: 'start' }}>{t("Statut")}</th>
+                                        <th style={{ padding: '1rem', textAlign: 'start' }}>{t("Actions")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -781,7 +785,7 @@ export default function AdminDashboard() {
                                             <td style={{ padding: '1rem' }}>{order._id.substring(order._id.length - 6)}</td>
                                             <td style={{ padding: '1rem' }}>
                                                 <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                                                    <div style={{ fontWeight: 600 }}>{order.customerInfo?.name || 'Client Express'}</div>
+                                                    <div style={{ fontWeight: 600 }}>{order.customerInfo?.name || t("Client Express")}</div>
                                                     {order.tableNumber && (
                                                         <span style={{
                                                             backgroundColor: 'var(--tabli-mint)',
@@ -791,13 +795,13 @@ export default function AdminDashboard() {
                                                             fontSize: '0.75rem',
                                                             fontWeight: 900
                                                         }}>
-                                                            TABLE {order.tableNumber}
+                                                            {t("TABLE {tableNumber}", { tableNumber: order.tableNumber })}
                                                         </span>
                                                     )}
                                                 </div>
                                                 <div style={{ fontSize: '0.8rem', color: '#666' }}>{order.customerInfo?.phone}</div>
                                             </td>
-                                            <td style={{ padding: '1rem', fontWeight: 700 }}>{order.totalAmount.toFixed(2)}DH</td>
+                                            <td style={{ padding: '1rem', fontWeight: 700 }}>{t("{totalAmount}DH", { totalAmount: order.totalAmount.toFixed(2) })}</td>
                                             <td style={{ padding: '1rem' }}>
                                                 <select
                                                     value={order.status}
@@ -810,11 +814,11 @@ export default function AdminDashboard() {
                                                         fontSize: '0.85rem'
                                                     }}
                                                 >
-                                                    <option value="pending">En attente</option>
-                                                    <option value="preparing">Préparation</option>
-                                                    <option value="out-for-delivery">En livraison</option>
-                                                    <option value="delivered">Livré</option>
-                                                    <option value="cancelled">Annulé</option>
+                                                    <option value="pending">{t("En attente")}</option>
+                                                    <option value="preparing">{t("Préparation")}</option>
+                                                    <option value="out-for-delivery">{t("En livraison")}</option>
+                                                    <option value="delivered">{t("Livré")}</option>
+                                                    <option value="cancelled">{t("Annulé")}</option>
                                                 </select>
                                             </td>
                                             <td style={{ padding: '1rem' }}>
@@ -822,12 +826,12 @@ export default function AdminDashboard() {
                                                     onClick={() => setSelectedOrder(order)}
                                                     style={{ color: 'var(--glovo-green)', fontWeight: 600 }}
                                                 >
-                                                    Détails
+                                                    {t("Détails")}
                                                 </button>
                                             </td>
                                         </tr>
                                     )) : (
-                                        <tr><td colSpan="5" style={{ textAlign: 'center', padding: '3rem' }}>Aucune commande.</td></tr>
+                                        <tr><td colSpan="5" style={{ textAlign: 'center', padding: '3rem' }}>{t("Aucune commande.")}</td></tr>
                                     )}
                                 </tbody>
                             </table>
@@ -853,12 +857,12 @@ export default function AdminDashboard() {
                                     overflowY: 'auto'
                                 }}>
                                     <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2rem' }}>
-                                        <h2 style={{ fontSize: '1.5rem', fontWeight: 800 }}>Détails Commande #{selectedOrder._id.substring(selectedOrder._id.length - 6)}</h2>
+                                        <h2 style={{ fontSize: '1.5rem', fontWeight: 800 }}>{t("Détails Commande #{_id}", { _id: selectedOrder._id.substring(selectedOrder._id.length - 6) })}</h2>
                                         <button onClick={() => setSelectedOrder(null)}><X /></button>
                                     </div>
 
                                     <div style={{ marginBottom: '2rem' }}>
-                                        <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.5rem' }}>Client</h3>
+                                        <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.5rem' }}>{t("Client")}</h3>
                                         {selectedOrder.customerInfo?.name ? (
                                             <>
                                                 <p>{selectedOrder.customerInfo?.name}</p>
@@ -866,7 +870,7 @@ export default function AdminDashboard() {
                                                 <p>{selectedOrder.customerInfo?.address}</p>
                                             </>
                                         ) : (
-                                            <p>Commande sur place</p>
+                                            <p>{t("Commande sur place")}</p>
                                         )}
                                         {selectedOrder.tableNumber && (
                                             <div style={{
@@ -879,21 +883,21 @@ export default function AdminDashboard() {
                                                 fontSize: '1.2rem',
                                                 color: 'var(--glovo-dark)'
                                             }}>
-                                                📍 TABLE : {selectedOrder.tableNumber}
+                                                {t("📍 TABLE : {tableNumber}", { tableNumber: selectedOrder.tableNumber })}
                                             </div>
                                         )}
                                     </div>
 
                                     <div style={{ marginBottom: '2rem' }}>
-                                        <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem' }}>Articles</h3>
+                                        <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '1rem' }}>{t("Articles")}</h3>
                                         {selectedOrder.items.map((item, i) => (
                                             <div key={i} style={{ marginBottom: '1rem', paddingBottom: '1rem', borderBottom: '1px solid #eee' }}>
                                                 <div style={{ display: 'flex', justifyContent: 'space-between', fontWeight: 700 }}>
                                                     <span>{item.quantity}x {item.name}</span>
-                                                    <span>{item.price.toFixed(2)}DH</span>
+                                                    <span>{t("{price}DH", { price: item.price.toFixed(2) })}</span>
                                                 </div>
                                                 <div style={{ fontSize: '0.85rem', color: '#666', marginTop: '0.2rem' }}>
-                                                    {item.size ? `Taille: ${item.size.name}` : 'Taille Standard'}
+                                                    {item.size ? t("Taille: {name}", { name: item.size.name }) : t("Taille Standard")}
                                                     {item.supplements?.length > 0 && ` • +${item.supplements.map(s => s.name).join(', ')}`}
                                                 </div>
                                             </div>
@@ -901,8 +905,8 @@ export default function AdminDashboard() {
                                     </div>
 
                                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '1.2rem', fontWeight: 900 }}>
-                                        <span>Total</span>
-                                        <span>{selectedOrder.totalAmount.toFixed(2)}DH</span>
+                                        <span>{t("Total")}</span>
+                                        <span>{t("{totalAmount}DH", { totalAmount: selectedOrder.totalAmount.toFixed(2) })}</span>
                                     </div>
                                 </div>
                             </div>
@@ -919,14 +923,14 @@ export default function AdminDashboard() {
                                     <img src={dish.image} alt={dish.name} style={{ width: '100%', height: '150px', objectFit: 'cover', borderRadius: 'var(--radius-lg)', marginBottom: '1rem' }} />
                                     <h3 style={{ fontSize: '1.1rem', marginBottom: '0.5rem' }}>{dish.name}</h3>
                                     <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap', alignItems: 'center', marginBottom: '1rem' }}>
-                                        <span style={{ color: 'var(--glovo-gray)', fontSize: '0.9rem', marginRight: 'auto' }}>{dish.price}{restaurant?.currency || 'DH'}</span>
-                                        {dish.prepTime ? <span style={{ fontSize: '0.7rem', fontWeight: 700, background: '#f3f4f6', padding: '0.2rem 0.5rem', borderRadius: '1rem', display: 'flex', gap: 3, alignItems: 'center' }}><Clock size={11} /> {dish.prepTime} min</span> : null}
+                                        <span style={{ color: 'var(--glovo-gray)', fontSize: '0.9rem', marginInlineEnd: 'auto' }}>{dish.price}{restaurant?.currency || t("DH")}</span>
+                                        {dish.prepTime ? <span style={{ fontSize: '0.7rem', fontWeight: 700, background: '#f3f4f6', padding: '0.2rem 0.5rem', borderRadius: '1rem', display: 'flex', gap: 3, alignItems: 'center' }}><Clock size={11} /> {t("{prepTime} min", { prepTime: dish.prepTime })}</span> : null}
                                         <span style={{
                                             fontSize: '0.7rem', fontWeight: 800, padding: '0.2rem 0.5rem', borderRadius: '1rem', display: 'flex', gap: 3, alignItems: 'center',
                                             background: dish.model3d?.status === 'ready' ? '#ede9fe' : dish.model3d?.status === 'processing' ? '#fef3c7' : '#f3f4f6',
                                             color: dish.model3d?.status === 'ready' ? '#6d28d9' : dish.model3d?.status === 'processing' ? '#92400e' : '#9ca3af',
                                         }}>
-                                            <Box size={11} /> {dish.model3d?.status === 'ready' ? '3D' : dish.model3d?.status === 'processing' ? '3D en cours' : 'Pas de 3D'}
+                                            <Box size={11} /> {dish.model3d?.status === 'ready' ? '3D' : dish.model3d?.status === 'processing' ? t("3D en cours") : t("Pas de 3D")}
                                         </span>
                                     </div>
                                     {dish.supplements && dish.supplements.length > 0 && (
@@ -960,7 +964,7 @@ export default function AdminDashboard() {
                                                 fontSize: '0.8rem'
                                             }}
                                         >
-                                            {dish.isActive === false ? 'Activer' : 'Désactiver'}
+                                            {dish.isActive === false ? t("Activer") : t("Désactiver")}
                                         </button>
                                     </div>
                                     <div style={{ display: 'flex', gap: '0.5rem' }}>
@@ -968,13 +972,13 @@ export default function AdminDashboard() {
                                             onClick={() => setEditingDish(dish)}
                                             style={{ flex: 1, padding: '0.5rem', background: '#f3f4f6', borderRadius: '0.5rem' }}
                                         >
-                                            Modifier
+                                            {t("Modifier")}
                                         </button>
                                         <button
                                             onClick={() => handleDeleteDish(dish._id)}
                                             style={{ flex: 1, padding: '0.5rem', background: '#fee2e2', color: '#dc2626', borderRadius: '0.5rem' }}
                                         >
-                                            Supprimer
+                                            {t("Supprimer")}
                                         </button>
                                     </div>
                                 </div>
@@ -993,13 +997,13 @@ export default function AdminDashboard() {
                                         <img src={s.image} alt={s.name} style={{ height: '60px', objectFit: 'contain' }} />
                                         {s.isActive === false && (
                                             <div style={{ position: 'absolute', top: '0', right: '0', background: '#ef4444', color: 'white', padding: '0.1rem 0.3rem', borderRadius: '0.3rem', fontSize: '0.6rem', fontWeight: 700 }}>
-                                                OFF
+                                                {t("OFF")}
                                             </div>
                                         )}
                                     </div>
                                     <div style={{ textAlign: 'center' }}>
                                         <div style={{ fontWeight: 800, fontSize: '0.9rem', marginBottom: '0.2rem' }}>{s.name}</div>
-                                        <div style={{ color: 'var(--glovo-green)', fontWeight: 700, fontSize: '0.8rem', marginBottom: '1rem' }}>{s.price}DH</div>
+                                        <div style={{ color: 'var(--glovo-green)', fontWeight: 700, fontSize: '0.8rem', marginBottom: '1rem' }}>{t("{price}DH", { price: s.price })}</div>
 
                                         <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
                                             <button
@@ -1014,11 +1018,11 @@ export default function AdminDashboard() {
                                                     color: s.isActive === false ? 'white' : 'inherit'
                                                 }}
                                             >
-                                                {s.isActive === false ? 'Activer' : 'Désactiver'}
+                                                {s.isActive === false ? t("Activer") : t("Désactiver")}
                                             </button>
                                             <div style={{ display: 'flex', gap: '0.4rem' }}>
-                                                <button onClick={() => setEditingSupplement(s)} style={{ flex: 1, padding: '0.4rem', background: '#f3f4f6', borderRadius: '0.4rem', fontSize: '0.7rem' }}>Modif</button>
-                                                <button onClick={() => handleDeleteSupplement(s._id)} style={{ flex: 1, padding: '0.4rem', background: '#fee2e2', color: '#dc2626', borderRadius: '0.4rem', fontSize: '0.7rem' }}>Suppr</button>
+                                                <button onClick={() => setEditingSupplement(s)} style={{ flex: 1, padding: '0.4rem', background: '#f3f4f6', borderRadius: '0.4rem', fontSize: '0.7rem' }}>{t("Modif")}</button>
+                                                <button onClick={() => handleDeleteSupplement(s._id)} style={{ flex: 1, padding: '0.4rem', background: '#fee2e2', color: '#dc2626', borderRadius: '0.4rem', fontSize: '0.7rem' }}>{t("Suppr")}</button>
                                             </div>
                                         </div>
                                     </div>
@@ -1049,10 +1053,10 @@ export default function AdminDashboard() {
                                                 color: c.isActive === false ? 'white' : 'inherit'
                                             }}
                                         >
-                                            {c.isActive === false ? 'Activer' : 'Désactiver'}
+                                            {c.isActive === false ? t("Activer") : t("Désactiver")}
                                         </button>
-                                        <button onClick={() => setEditingCollection(c)} style={{ color: 'var(--glovo-green)' }}>Modifier</button>
-                                        <button onClick={() => handleDeleteCollection(c._id)} style={{ color: '#dc2626' }}>Supprimer</button>
+                                        <button onClick={() => setEditingCollection(c)} style={{ color: 'var(--glovo-green)' }}>{t("Modifier")}</button>
+                                        <button onClick={() => handleDeleteCollection(c._id)} style={{ color: '#dc2626' }}>{t("Supprimer")}</button>
                                     </div>
                                 </div>
                             ))}
@@ -1080,20 +1084,20 @@ export default function AdminDashboard() {
                                             fontSize: '0.9rem'
                                         }}
                                     >
-                                        {period === 'day' ? 'Jour' : period === 'week' ? 'Semaine' : period === 'month' ? 'Mois' : period === 'year' ? 'Année' : 'Personnalisé'}
+                                        {period === 'day' ? t("Jour") : period === 'week' ? t("Semaine") : period === 'month' ? t("Mois") : period === 'year' ? t("Année") : t("Personnalisé")}
                                     </button>
                                 ))}
                             </div>
 
                             {financeFilter === 'custom' && (
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginLeft: 'auto' }}>
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginInlineStart: 'auto' }}>
                                     <input
                                         type="date"
                                         value={startDate}
                                         onChange={(e) => setStartDate(e.target.value)}
                                         style={{ padding: '0.4rem', borderRadius: '0.5rem', border: '1px solid #ddd' }}
                                     />
-                                    <span>au</span>
+                                    <span>{t("au")}</span>
                                     <input
                                         type="date"
                                         value={endDate}
@@ -1108,30 +1112,30 @@ export default function AdminDashboard() {
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '1.5rem' }}>
                             <div className="card" style={{ padding: '1.5rem', borderLeft: '4px solid #10b981' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                                    <span style={{ color: '#6b7280', fontSize: '0.9rem', fontWeight: 600 }}>Revenus</span>
+                                    <span style={{ color: '#6b7280', fontSize: '0.9rem', fontWeight: 600 }}>{t("Revenus")}</span>
                                     <TrendingUp style={{ color: '#10b981' }} size={20} />
                                 </div>
-                                <div style={{ fontSize: '1.8rem', fontWeight: 900 }}>{financeData.revenue.toFixed(2)}DH</div>
-                                <div style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.5rem' }}>{financeData.ordersCount} commandes</div>
+                                <div style={{ fontSize: '1.8rem', fontWeight: 900 }}>{t("{revenue}DH", { revenue: financeData.revenue.toFixed(2) })}</div>
+                                <div style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.5rem' }}>{t("{ordersCount} commandes", { ordersCount: financeData.ordersCount })}</div>
                             </div>
 
                             <div className="card" style={{ padding: '1.5rem', borderLeft: '4px solid #ef4444' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                                    <span style={{ color: '#6b7280', fontSize: '0.9rem', fontWeight: 600 }}>Dépenses</span>
+                                    <span style={{ color: '#6b7280', fontSize: '0.9rem', fontWeight: 600 }}>{t("Dépenses")}</span>
                                     <TrendingDown style={{ color: '#ef4444' }} size={20} />
                                 </div>
-                                <div style={{ fontSize: '1.8rem', fontWeight: 900 }}>{financeData.expenseTotal.toFixed(2)}DH</div>
-                                <div style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.5rem' }}>{financeData.expenses.length} dépenses</div>
+                                <div style={{ fontSize: '1.8rem', fontWeight: 900 }}>{t("{expenseTotal}DH", { expenseTotal: financeData.expenseTotal.toFixed(2) })}</div>
+                                <div style={{ fontSize: '0.8rem', color: '#6b7280', marginTop: '0.5rem' }}>{t("{length} dépenses", { length: financeData.expenses.length })}</div>
                             </div>
 
                             <div className="card" style={{ padding: '1.5rem', borderLeft: '4px solid var(--tabli-mint)' }}>
                                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
-                                    <span style={{ color: '#6b7280', fontSize: '0.9rem', fontWeight: 600 }}>C.A Net (Profit)</span>
+                                    <span style={{ color: '#6b7280', fontSize: '0.9rem', fontWeight: 600 }}>{t("C.A Net (Profit)")}</span>
                                     <Wallet style={{ color: 'var(--tabli-mint)' }} size={20} />
                                 </div>
-                                <div style={{ fontSize: '1.8rem', fontWeight: 900 }}>{financeData.profit.toFixed(2)}DH</div>
+                                <div style={{ fontSize: '1.8rem', fontWeight: 900 }}>{t("{profit}DH", { profit: financeData.profit.toFixed(2) })}</div>
                                 <div style={{ fontSize: '0.8rem', opacity: 0.8, marginTop: '0.5rem', color: financeData.profit >= 0 ? '#10b981' : '#ef4444' }}>
-                                    {financeData.profit >= 0 ? 'En bénéfice' : 'En déficit'}
+                                    {financeData.profit >= 0 ? t("En bénéfice") : t("En déficit")}
                                 </div>
                             </div>
                         </div>
@@ -1139,15 +1143,15 @@ export default function AdminDashboard() {
                         {/* Recent Expenses Table */}
                         <div className="card" style={{ padding: '0' }}>
                             <div style={{ padding: '1.5rem', borderBottom: '1px solid #f3f4f6', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                <h3 style={{ fontWeight: 800 }}>Détail des Dépenses</h3>
+                                <h3 style={{ fontWeight: 800 }}>{t("Détail des Dépenses")}</h3>
                             </div>
                             <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                                 <thead style={{ backgroundColor: '#f3f4f6' }}>
                                     <tr>
-                                        <th style={{ padding: '1rem', textAlign: 'left' }}>Date</th>
-                                        <th style={{ padding: '1rem', textAlign: 'left' }}>Description</th>
-                                        <th style={{ padding: '1rem', textAlign: 'left' }}>Montant</th>
-                                        <th style={{ padding: '1rem', textAlign: 'right' }}>Action</th>
+                                        <th style={{ padding: '1rem', textAlign: 'start' }}>{t("Date")}</th>
+                                        <th style={{ padding: '1rem', textAlign: 'start' }}>{t("Description")}</th>
+                                        <th style={{ padding: '1rem', textAlign: 'start' }}>{t("Montant")}</th>
+                                        <th style={{ padding: '1rem', textAlign: 'end' }}>{t("Action")}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -1155,13 +1159,13 @@ export default function AdminDashboard() {
                                         <tr key={exp._id} style={{ borderBottom: '1px solid #f3f4f6' }}>
                                             <td style={{ padding: '1rem' }}>{new Date(exp.date).toLocaleDateString()}</td>
                                             <td style={{ padding: '1rem', fontWeight: 600 }}>{exp.description}</td>
-                                            <td style={{ padding: '1rem', color: '#ef4444', fontWeight: 700 }}>-{exp.amount.toFixed(2)}DH</td>
-                                            <td style={{ padding: '1rem', textAlign: 'right' }}>
+                                            <td style={{ padding: '1rem', color: '#ef4444', fontWeight: 700 }}>{t("-{amount}DH", { amount: exp.amount.toFixed(2) })}</td>
+                                            <td style={{ padding: '1rem', textAlign: 'end' }}>
                                                 <button onClick={() => handleDeleteExpense(exp._id)} style={{ color: '#ef4444' }}><X size={18} /></button>
                                             </td>
                                         </tr>
                                     )) : (
-                                        <tr><td colSpan="4" style={{ textAlign: 'center', padding: '3rem', color: '#6b7280' }}>Aucune dépense sur cette période.</td></tr>
+                                        <tr><td colSpan="4" style={{ textAlign: 'center', padding: '3rem', color: '#6b7280' }}>{t("Aucune dépense sur cette période.")}</td></tr>
                                     )}
                                 </tbody>
                             </table>
@@ -1174,11 +1178,11 @@ export default function AdminDashboard() {
                 {locked && LOCKABLE.includes(activeTab) && (
                     <div className="card" style={{ padding: '2.5rem', textAlign: 'center', marginBottom: '1.5rem' }}>
                         <Lock size={36} style={{ marginBottom: '0.8rem' }} />
-                        <h2 style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>{access.live ? 'Compte en lecture seule' : 'Abonnement expiré'}</h2>
+                        <h2 style={{ fontSize: '1.4rem', marginBottom: '0.5rem' }}>{access.live ? t("Compte en lecture seule") : t("Abonnement expiré")}</h2>
                         <p style={{ color: 'var(--glovo-gray)', marginBottom: '1.2rem' }}>
-                            {access.live ? 'L’administrateur a restreint les modifications de votre compte.' : 'Renouvelez votre abonnement pour remettre votre menu en ligne et modifier vos plats.'}
+                            {access.live ? t("L’administrateur a restreint les modifications de votre compte.") : t("Renouvelez votre abonnement pour remettre votre menu en ligne et modifier vos plats.")}
                         </p>
-                        {!access.live && <button className="btn-primary" style={{ display: 'inline-flex' }} onClick={() => setActiveTab('subscription')}><Crown size={18} /> Renouveler</button>}
+                        {!access.live && <button className="btn-primary" style={{ display: 'inline-flex' }} onClick={() => setActiveTab('subscription')}><Crown size={18} /> {t("Renouveler")}</button>}
                     </div>
                 )}
 
@@ -1192,7 +1196,7 @@ export default function AdminDashboard() {
                             {tables.map(table => (
                                 <div key={table._id} className="card" style={{ padding: '1.5rem', textAlign: 'center' }}>
                                     <div style={{ fontSize: '2rem', fontWeight: 900, color: 'var(--glovo-green)', marginBottom: '1rem' }}>
-                                        Table {table.number}
+                                        {t("Table {number}", { number: table.number })}
                                     </div>
                                     <div id={`qr-table-${table.number}`} style={{
                                         backgroundColor: 'white',
@@ -1208,26 +1212,26 @@ export default function AdminDashboard() {
                                         />
                                     </div>
                                     <div style={{ color: 'var(--glovo-gray)', fontSize: '0.9rem', marginBottom: '1.5rem' }}>
-                                        Capacité: {table.capacity} personnes
+                                        {t("Capacité: {capacity} personnes", { capacity: table.capacity })}
                                     </div>
                                     <div style={{ display: 'flex', gap: '0.5rem' }}>
                                         <button
                                             onClick={() => handlePrintQR(table.number)}
                                             style={{ flex: 1, padding: '0.5rem', background: 'var(--tabli-mint)', fontWeight: 700, borderRadius: '0.5rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '0.5rem' }}
                                         >
-                                            <Printer size={16} /> Imprimer
+                                            <Printer size={16} /> {t("Imprimer")}
                                         </button>
                                         <button
                                             onClick={() => setEditingTable(table)}
                                             style={{ flex: 1, padding: '0.5rem', background: '#f3f4f6', borderRadius: '0.5rem' }}
                                         >
-                                            Modifier
+                                            {t("Modifier")}
                                         </button>
                                         <button
                                             onClick={() => handleDeleteTable(table._id)}
                                             style={{ flex: 1, padding: '0.5rem', background: '#fee2e2', color: '#dc2626', borderRadius: '0.5rem' }}
                                         >
-                                            Supprimer
+                                            {t("Supprimer")}
                                         </button>
                                     </div>
                                 </div>
@@ -1246,21 +1250,21 @@ export default function AdminDashboard() {
                             }}>
                                 <div style={{ backgroundColor: 'white', borderRadius: '1.5rem', padding: '2rem', width: '90%', maxWidth: '400px' }}>
                                     <h2 style={{ fontSize: '1.5rem', fontWeight: 800, marginBottom: '1.5rem' }}>
-                                        {editingTable ? 'Modifier la Table' : 'Nouvelle Table'}
+                                        {editingTable ? t("Modifier la Table") : t("Nouvelle Table")}
                                     </h2>
                                     <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
                                         <div>
-                                            <label style={{ display: 'block', fontSize: '0.9rem', marginBottom: '0.4rem' }}>Numéro de table</label>
+                                            <label style={{ display: 'block', fontSize: '0.9rem', marginBottom: '0.4rem' }}>{t("Numéro de table")}</label>
                                             <input
                                                 type="text"
                                                 defaultValue={editingTable?.number || ''}
                                                 id="table-number"
                                                 className="input"
-                                                placeholder="Ex: 5"
+                                                placeholder={t("Ex: 5")}
                                             />
                                         </div>
                                         <div>
-                                            <label style={{ display: 'block', fontSize: '0.9rem', marginBottom: '0.4rem' }}>Capacité</label>
+                                            <label style={{ display: 'block', fontSize: '0.9rem', marginBottom: '0.4rem' }}>{t("Capacité")}</label>
                                             <input
                                                 type="number"
                                                 defaultValue={editingTable?.capacity || 4}
@@ -1278,13 +1282,13 @@ export default function AdminDashboard() {
                                                     handleCreateTable({ number, capacity });
                                                 }}
                                             >
-                                                Sauvegarder
+                                                {t("Sauvegarder")}
                                             </button>
                                             <button
                                                 style={{ flex: 1, padding: '1rem', borderRadius: 'var(--radius-xl)', border: '1px solid #ddd' }}
                                                 onClick={() => { setShowTableForm(false); setEditingTable(null); }}
                                             >
-                                                Annuler
+                                                {t("Annuler")}
                                             </button>
                                         </div>
                                     </div>

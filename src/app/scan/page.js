@@ -2,6 +2,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, QrCode } from 'lucide-react';
+import { useI18n } from '@/i18n/client';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 /** Turns a scanned value into a path on this site (only our own menu links are followed). */
 function toMenuPath(raw) {
@@ -17,6 +19,7 @@ function toMenuPath(raw) {
  * this page is for customers who start from the website.
  */
 export default function ScanPage() {
+    const { t } = useI18n();
     const videoRef = useRef(null);
     const [error, setError] = useState('');
     const [found, setFound] = useState('');
@@ -30,13 +33,13 @@ export default function ScanPage() {
 
         (async () => {
             if (!navigator.mediaDevices?.getUserMedia) {
-                setError('Caméra indisponible. Utilisez l’appareil photo de votre téléphone pour scanner le QR code de la table.');
+                setError(t("Caméra indisponible. Utilisez l’appareil photo de votre téléphone pour scanner le QR code de la table."));
                 return;
             }
             try {
                 stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
             } catch {
-                setError('Autorisez l’accès à la caméra pour scanner le QR code de votre table.');
+                setError(t("Autorisez l’accès à la caméra pour scanner le QR code de votre table."));
                 return;
             }
             const video = videoRef.current;
@@ -49,7 +52,7 @@ export default function ScanPage() {
             const handle = (value) => {
                 if (!value || stopped) return false;
                 const path = toMenuPath(value);
-                if (!path) { setFound('Ce QR code ne correspond pas à un menu de la plateforme.'); return false; }
+                if (!path) { setFound(t("Ce QR code ne correspond pas à un menu de la plateforme.")); return false; }
                 stopped = true;
                 navigator.vibrate?.(60);
                 window.location.href = path;
@@ -90,8 +93,9 @@ export default function ScanPage() {
             <video ref={videoRef} playsInline muted style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
             <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'space-between', padding: '1.2rem', background: 'linear-gradient(rgba(0,0,0,0.55), transparent 25%, transparent 70%, rgba(0,0,0,0.7))' }}>
                 <div style={{ width: '100%', display: 'flex', alignItems: 'center', gap: '0.8rem' }}>
-                    <Link href="/" aria-label="Retour" style={{ color: 'white' }}><ArrowLeft size={26} /></Link>
-                    <strong style={{ fontSize: '1.1rem' }}>Scanner le QR code de la table</strong>
+                    <Link href="/" aria-label={t("Retour")} style={{ color: 'white' }}><ArrowLeft size={26} className="flip-rtl" /></Link>
+                    <strong style={{ fontSize: '1.1rem', flex: 1 }}>{t("Scanner le QR code de la table")}</strong>
+                    <LanguageSwitcher tone="light" compact />
                 </div>
                 <div style={{ position: 'relative', width: 'min(70vw, 300px)', aspectRatio: '1', borderRadius: '1.5rem', boxShadow: '0 0 0 9999px rgba(0,0,0,0.45)' }}>
                     {[[0, 0], [1, 0], [0, 1], [1, 1]].map(([x, y]) => (
@@ -105,7 +109,7 @@ export default function ScanPage() {
                 </div>
                 <div style={{ textAlign: 'center', maxWidth: 420 }}>
                     <QrCode size={28} style={{ marginBottom: 6 }} />
-                    <p style={{ fontWeight: 600 }}>{error || found || 'Placez le QR code posé sur votre table dans le cadre.'}</p>
+                    <p style={{ fontWeight: 600 }}>{error || found || t("Placez le QR code posé sur votre table dans le cadre.")}</p>
                 </div>
             </div>
         </main>

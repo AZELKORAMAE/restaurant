@@ -1,13 +1,16 @@
+"use client";
 import React, { useState } from 'react';
 import { X } from 'lucide-react';
+import { useI18n } from '@/i18n/client';
 
 export default function ExpenseForm({ onSave, onCancel }) {
+    const { t } = useI18n();
     const [description, setDescription] = useState('');
     const [amount, setAmount] = useState('');
 
     const handleSubmit = (e) => {
         e.preventDefault();
-        if (!description || !amount) return alert('Veuillez remplir tous les champs');
+        if (!description || !amount) return alert(t("Veuillez remplir tous les champs"));
         onSave({ description, amount: parseFloat(amount) });
     };
 
@@ -30,18 +33,18 @@ export default function ExpenseForm({ onSave, onCancel }) {
                 boxShadow: '0 20px 40px rgba(0,0,0,0.2)'
             }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '1.5rem' }}>
-                    <h2 style={{ fontSize: '1.5rem', fontWeight: 800 }}>Nouvelle Dépense</h2>
+                    <h2 style={{ fontSize: '1.5rem', fontWeight: 800 }}>{t("Nouvelle Dépense")}</h2>
                     <button onClick={onCancel}><X /></button>
                 </div>
 
                 <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1.2rem' }}>
                     <div>
-                        <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.9rem', fontWeight: 600 }}>Description</label>
+                        <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.9rem', fontWeight: 600 }}>{t("Description")}</label>
                         <input
                             type="text"
                             value={description}
                             onChange={(e) => setDescription(e.target.value)}
-                            placeholder="Ex: Facture d'électricité"
+                            placeholder={t("Ex: Facture d'électricité")}
                             style={{
                                 width: '100%',
                                 padding: '0.8rem',
@@ -53,7 +56,7 @@ export default function ExpenseForm({ onSave, onCancel }) {
                     </div>
 
                     <div>
-                        <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.9rem', fontWeight: 600 }}>Montant (DH)</label>
+                        <label style={{ display: 'block', marginBottom: '0.4rem', fontSize: '0.9rem', fontWeight: 600 }}>{t("Montant (DH)")}</label>
                         <input
                             type="number"
                             step="0.01"
@@ -82,7 +85,7 @@ export default function ExpenseForm({ onSave, onCancel }) {
                                 cursor: 'pointer'
                             }}
                         >
-                            Enregistrer
+                            {t("Enregistrer")}
                         </button>
                         <button
                             type="button"
@@ -95,7 +98,7 @@ export default function ExpenseForm({ onSave, onCancel }) {
                                 fontWeight: 600
                             }}
                         >
-                            Annuler
+                            {t("Annuler")}
                         </button>
                     </div>
                 </form>

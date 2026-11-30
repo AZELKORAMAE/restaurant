@@ -3,6 +3,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Box, Smartphone, Ruler, Move3d } from 'lucide-react';
 
 import FixedTableAR from './FixedTableAR';
+import { useI18n } from '@/i18n/client';
 
 let loader;
 const loadModelViewer = () => (loader ||= import('@google/model-viewer'));
@@ -16,6 +17,7 @@ const fmtCm = (v) => `${Math.round(v * 10) / 10}`.replace('.', ',');
  * - "Dimensions" overlays width / depth / height lines in centimetres, like product pages.
  */
 export default function DishViewer3D({ model3d, name, poster, height = 360, compact = false, autoRotate = true }) {
+    const { t } = useI18n();
     const [fixedAR, setFixedAR] = useState(false);
     const ref = useRef(null);
     const svgRef = useRef(null);
@@ -47,7 +49,7 @@ export default function DishViewer3D({ model3d, name, poster, height = 360, comp
             setTimeout(() => setHint(false), 4000);
         };
         const onProgress = (e) => setProgress(e.detail?.totalProgress ?? 0);
-        const onAr = (e) => setArStatus(e.detail?.status === 'failed' ? "La réalité augmentée n'a pas pu démarrer sur cet appareil." : '');
+        const onAr = (e) => setArStatus(t(e.detail?.status === 'failed' ? "La réalité augmentée n'a pas pu démarrer sur cet appareil." : ''));
         el.addEventListener('load', onLoad);
         el.addEventListener('progress', onProgress);
         el.addEventListener('ar-status', onAr);
@@ -134,7 +136,7 @@ export default function DishViewer3D({ model3d, name, poster, height = 360, comp
                         ref={ref}
                         src={model3d.glb}
                         poster={model3d.poster || poster || undefined}
-                        alt={`Modèle 3D : ${name}`}
+                        alt={t("Modèle 3D : {name}", { name })}
                         camera-controls=""
                         touch-action="pan-y"
                         auto-rotate={autoRotate ? '' : undefined}
@@ -166,7 +168,7 @@ export default function DishViewer3D({ model3d, name, poster, height = 360, comp
                                 fontSize: '0.95rem', boxShadow: '0 12px 30px rgba(0,0,0,0.3)', whiteSpace: 'nowrap', letterSpacing: '0.01em',
                             }}
                         >
-                            <Smartphone size={18} /> Voir sur ma table
+                            <Smartphone size={18} /> {t("Voir sur ma table")}
                         </button>
                         {showDims && hs.map(([slot, position, label]) => (
                             <div key={slot} slot={`hotspot-${slot}`} data-position={position} data-normal="0 1 0"
@@ -174,7 +176,7 @@ export default function DishViewer3D({ model3d, name, poster, height = 360, comp
                                     background: 'white', color: '#1a1a1a', fontWeight: 800, fontSize: '0.75rem', padding: '0.2rem 0.5rem',
                                     borderRadius: '0.6rem', boxShadow: '0 4px 12px rgba(0,0,0,0.15)', whiteSpace: 'nowrap', pointerEvents: 'none',
                                 } : { width: 0, height: 0, pointerEvents: 'none' }}>
-                                {label ? `${label} cm` : null}
+                                {label ? t("{label} cm", { label }) : null}
                             </div>
                         ))}
                         <div slot="progress-bar" />
@@ -186,7 +188,7 @@ export default function DishViewer3D({ model3d, name, poster, height = 360, comp
                 {!loaded && (
                     <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.7rem', color: '#6b6358', pointerEvents: 'none' }}>
                         <Box size={28} className="spin-slow" />
-                        <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Préparation du plat en 3D…</span>
+                        <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>{t("Préparation du plat en 3D…")}</span>
                         <div style={{ width: 140, height: 4, background: 'rgba(0,0,0,0.08)', borderRadius: 2 }}>
                             <div style={{ width: `${Math.round(progress * 100)}%`, height: '100%', background: '#74ad89', borderRadius: 2, transition: 'width 0.2s' }} />
                         </div>
@@ -195,7 +197,7 @@ export default function DishViewer3D({ model3d, name, poster, height = 360, comp
 
                 {loaded && !compact && hint && !showDims && (
                     <div style={{ position: 'absolute', top: '4.6rem', left: '50%', transform: 'translateX(-50%)', whiteSpace: 'nowrap', pointerEvents: 'none', display: 'flex', gap: '0.4rem', alignItems: 'center', background: 'rgba(255,255,255,0.85)', backdropFilter: 'blur(6px)', padding: '0.35rem 0.75rem', borderRadius: '1rem', fontSize: '0.72rem', fontWeight: 700, color: '#4b4337' }}>
-                        <Move3d size={13} /> Glissez pour tourner · pincez pour zoomer
+                        <Move3d size={13} /> {t("Glissez pour tourner · pincez pour zoomer")}
                     </div>
                 )}
 
@@ -205,13 +207,13 @@ export default function DishViewer3D({ model3d, name, poster, height = 360, comp
                         background: showDims ? '#1a1a1a' : 'rgba(255,255,255,0.92)', color: showDims ? 'white' : '#1a1a1a',
                         padding: '0.45rem 0.75rem', borderRadius: '1rem', fontSize: '0.75rem', fontWeight: 800, boxShadow: '0 4px 14px rgba(0,0,0,0.12)',
                     }}>
-                        <Ruler size={14} /> Dimensions
+                        <Ruler size={14} /> {t("Dimensions")}
                     </button>
                 )}
 
                 {loaded && arSupported === false && !fixedAR && !compact && (
                     <div style={{ position: 'absolute', bottom: '0.8rem', left: '0.8rem', display: 'flex', alignItems: 'center', gap: 5, background: 'rgba(255,255,255,0.92)', padding: '0.4rem 0.7rem', borderRadius: '1rem', fontSize: '0.72rem', fontWeight: 600, color: '#6b6358' }}>
-                        <Smartphone size={13} /> AR sur téléphone
+                        <Smartphone size={13} /> {t("AR sur téléphone")}
                     </div>
                 )}
 
@@ -222,8 +224,8 @@ export default function DishViewer3D({ model3d, name, poster, height = 360, comp
 
             {!compact && dims && (
                 <div style={{ display: 'flex', justifyContent: 'center', gap: '1.2rem', padding: '0.7rem 0 0', fontSize: '0.8rem', color: '#6b6358', flexWrap: 'wrap' }}>
-                    <span>Taille réelle</span>
-                    <strong style={{ color: '#1a1a1a' }}>L {fmtCm(dims.widthCm)} × P {fmtCm(dims.depthCm)} × H {fmtCm(dims.heightCm)} cm</strong>
+                    <span>{t("Taille réelle")}</span>
+                    <strong style={{ color: '#1a1a1a' }}>{t("L {widthCm} × P {depthCm} × H {heightCm} cm", { widthCm: fmtCm(dims.widthCm), depthCm: fmtCm(dims.depthCm), heightCm: fmtCm(dims.heightCm) })}</strong>
                 </div>
             )}
         </div>

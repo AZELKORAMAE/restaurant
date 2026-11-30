@@ -1,8 +1,10 @@
 "use client";
 import React from 'react';
 import { Plus, Box, Clock } from 'lucide-react';
+import { useI18n } from '@/i18n/client';
 
 export default function DishCard({ dish, onAdd, onView3D, currency = 'DH' }) {
+    const { t } = useI18n();
     const has3d = dish.model3d?.status === 'ready';
     const isInactive = dish.isActive === false;
 
@@ -44,19 +46,19 @@ export default function DishCard({ dish, onAdd, onView3D, currency = 'DH' }) {
                 {has3d && !isInactive && (
                     <button
                         onClick={(e) => { e.stopPropagation(); onView3D?.(dish); }}
-                        aria-label={`Voir ${dish.name} en 3D sur ma table`}
+                        aria-label={t("Voir {name} en 3D sur ma table", { name: dish.name })}
                         style={{
                             position: 'absolute', left: '1rem', bottom: '1rem', zIndex: 2, display: 'flex', alignItems: 'center', gap: 6,
                             background: 'rgba(26,26,26,0.88)', color: 'white', padding: '0.45rem 0.8rem', borderRadius: '2rem',
                             fontWeight: 800, fontSize: '0.78rem', backdropFilter: 'blur(6px)'
                         }}
                     >
-                        <Box size={15} /> Voir en 3D sur ma table
+                        <Box size={15} /> {t("Voir en 3D sur ma table")}
                     </button>
                 )}
                 {dish.prepTime ? (
                     <div style={{ position: 'absolute', top: '1rem', left: '1rem', zIndex: 2, display: 'flex', alignItems: 'center', gap: 4, background: 'rgba(255,255,255,0.95)', padding: '0.3rem 0.6rem', borderRadius: '2rem', fontSize: '0.75rem', fontWeight: 700 }}>
-                        <Clock size={13} /> {dish.prepTime} min
+                        <Clock size={13} /> {t("{prepTime} min", { prepTime: dish.prepTime })}
                     </div>
                 ) : null}
                 {isInactive && (
@@ -81,7 +83,7 @@ export default function DishCard({ dish, onAdd, onView3D, currency = 'DH' }) {
                             fontSize: '0.8rem',
                             boxShadow: '0 4px 15px rgba(0,0,0,0.2)'
                         }}>
-                            INDISPONIBLE
+                            {t("INDISPONIBLE")}
                         </span>
                     </div>
                 )}
@@ -98,7 +100,7 @@ export default function DishCard({ dish, onAdd, onView3D, currency = 'DH' }) {
                     zIndex: 2,
                     color: 'var(--glovo-dark)'
                 }}>
-                    {dish.price.toFixed(2)} {currency}
+                    <bdi dir="ltr">{dish.price.toFixed(2)} {currency}</bdi>
                 </div>
             </div>
 
@@ -110,7 +112,7 @@ export default function DishCard({ dish, onAdd, onView3D, currency = 'DH' }) {
                 justifyContent: 'space-between'
             }}>
                 <div>
-                    <h3 style={{
+                    <h3 dir="auto" style={{
                         fontSize: '1.25rem',
                         marginBottom: '0.6rem',
                         fontWeight: 800,
@@ -118,7 +120,7 @@ export default function DishCard({ dish, onAdd, onView3D, currency = 'DH' }) {
                     }}>
                         {dish.name}
                     </h3>
-                    <p style={{
+                    <p dir="auto" style={{
                         fontSize: '0.95rem',
                         lineHeight: 1.6,
                         color: 'var(--glovo-gray)',
@@ -141,7 +143,7 @@ export default function DishCard({ dish, onAdd, onView3D, currency = 'DH' }) {
                     <div style={{ display: 'flex', gap: '0.3rem', alignItems: 'center' }}>
                         {/* Subtle indicator for collection or rating could go here */}
                         <span style={{ fontSize: '0.8rem', color: 'var(--glovo-green)', fontWeight: 700, backgroundColor: 'rgba(0,160,130,0.08)', padding: '0.2rem 0.5rem', borderRadius: '0.4rem' }}>
-                            {dish.collection?.name || 'Coup de cœur'}
+                            {dish.collection?.name || t("Coup de cœur")}
                         </span>
                     </div>
                     <button

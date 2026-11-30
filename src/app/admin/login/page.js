@@ -4,8 +4,11 @@ import { signIn } from 'next-auth/react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ShieldCheck, Mail, Lock } from 'lucide-react';
+import { useI18n } from '@/i18n/client';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 export default function AdminLogin() {
+    const { t } = useI18n();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
@@ -37,11 +40,11 @@ export default function AdminLogin() {
             return;
         }
         const messages = {
-            pending: 'Votre demande est en cours de validation. Vous recevrez l’accès dès son approbation.',
-            rejected: 'Votre demande de création de compte a été refusée.',
-            suspended: 'Votre compte est suspendu. Contactez l’administrateur de la plateforme.',
+            pending: t('Votre demande est en cours de validation. Vous recevrez l’accès dès son approbation.'),
+            rejected: t('Votre demande de création de compte a été refusée.'),
+            suspended: t('Votre compte est suspendu. Contactez l’administrateur de la plateforme.'),
         };
-        setError(messages[res?.code] || 'Identifiants invalides. Veuillez réessayer.');
+        setError(messages[res?.code] || t('Identifiants invalides. Veuillez réessayer.'));
         setLoading(false);
     };
 
@@ -51,8 +54,10 @@ export default function AdminLogin() {
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: 'var(--glovo-light)'
+            backgroundColor: 'var(--glovo-light)',
+            position: 'relative'
         }}>
+            <div style={{ position: 'absolute', top: 16, insetInlineEnd: 16 }}><LanguageSwitcher compact /></div>
             <div style={{
                 width: '100%',
                 maxWidth: '400px',
@@ -75,10 +80,10 @@ export default function AdminLogin() {
                     <ShieldCheck size={32} />
                 </div>
 
-                <h1 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>Espace restaurateur</h1>
-                <p style={{ color: 'var(--glovo-gray)', marginBottom: '2rem' }}>Connectez-vous pour gérer votre restaurant</p>
+                <h1 style={{ fontSize: '1.5rem', marginBottom: '0.5rem' }}>{t("Espace restaurateur")}</h1>
+                <p style={{ color: 'var(--glovo-gray)', marginBottom: '2rem' }}>{t("Connectez-vous pour gérer votre restaurant")}</p>
 
-                <form onSubmit={handleSubmit} style={{ textAlign: 'left' }}>
+                <form onSubmit={handleSubmit} style={{ textAlign: 'start' }}>
                     {error && (
                         <div style={{
                             backgroundColor: '#fee2e2',
@@ -93,18 +98,18 @@ export default function AdminLogin() {
                     )}
 
                     <div style={{ marginBottom: '1.2rem' }}>
-                        <label htmlFor="login-email" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600, fontSize: '0.9rem' }}>Adresse e-mail</label>
+                        <label htmlFor="login-email" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600, fontSize: '0.9rem' }}>{t("Adresse e-mail")}</label>
                         <div style={{ position: 'relative' }}>
-                            <Mail style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--glovo-gray)' }} size={18} />
+                            <Mail style={{ position: 'absolute', insetInlineStart: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--glovo-gray)' }} size={18} />
                             <input
                                 id="login-email" name="email" autoComplete="username" type="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 required
-                                placeholder="vous@exemple.com"
+                                placeholder={t("vous@exemple.com")}
                                 style={{
                                     width: '100%',
-                                    padding: '0.8rem 0.8rem 0.8rem 2.5rem',
+                                    padding: '0.8rem', paddingInlineStart: '2.5rem',
                                     borderRadius: '0.5rem',
                                     border: '1px solid #ddd',
                                     outline: 'none'
@@ -114,9 +119,9 @@ export default function AdminLogin() {
                     </div>
 
                     <div style={{ marginBottom: '2rem' }}>
-                        <label htmlFor="login-password" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600, fontSize: '0.9rem' }}>Mot de Passe</label>
+                        <label htmlFor="login-password" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600, fontSize: '0.9rem' }}>{t("Mot de Passe")}</label>
                         <div style={{ position: 'relative' }}>
-                            <Lock style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--glovo-gray)' }} size={18} />
+                            <Lock style={{ position: 'absolute', insetInlineStart: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--glovo-gray)' }} size={18} />
                             <input
                                 id="login-password" name="password" autoComplete="current-password" type="password"
                                 value={password}
@@ -125,7 +130,7 @@ export default function AdminLogin() {
                                 placeholder="••••••••"
                                 style={{
                                     width: '100%',
-                                    padding: '0.8rem 0.8rem 0.8rem 2.5rem',
+                                    padding: '0.8rem', paddingInlineStart: '2.5rem',
                                     borderRadius: '0.5rem',
                                     border: '1px solid #ddd',
                                     outline: 'none'
@@ -140,11 +145,11 @@ export default function AdminLogin() {
                         className="btn-primary"
                         style={{ width: '100%', justifyContent: 'center', padding: '1rem' }}
                     >
-                        {loading ? 'Connexion...' : 'Se Connecter'}
+                        {loading ? t("Connexion...") : t("Se Connecter")}
                     </button>
                 </form>
                 <p style={{ marginTop: '1.5rem', fontSize: '0.9rem', color: 'var(--glovo-gray)' }}>
-                    Pas encore de compte ? <Link href="/inscription" style={{ fontWeight: 700, color: 'var(--glovo-dark)' }}>Inscrire mon restaurant</Link>
+                    {t("Pas encore de compte ?")} <Link href="/inscription" style={{ fontWeight: 700, color: 'var(--glovo-dark)' }}>{t("Inscrire mon restaurant")}</Link>
                 </p>
             </div>
         </div>

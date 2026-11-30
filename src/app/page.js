@@ -6,6 +6,8 @@ import dbConnect from '@/lib/db';
 import Restaurant from '@/models/Restaurant';
 import Logo from '@/components/brand/Logo';
 import s from './home.module.css';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
+import { getT } from '@/i18n/server';
 
 export const dynamic = 'force-dynamic';
 
@@ -32,16 +34,18 @@ export default async function Home({ searchParams }) {
         redirect(`/r/${process.env.DEFAULT_RESTAURANT_SLUG}?table=${encodeURIComponent(table)}`);
     }
     const restaurants = await getRestaurants();
+    const t = await getT();
 
     return (
         <main className={s.page}>
             <header className={s.nav}>
                 <div className={`${s.wrap} ${s.navIn}`}>
-                    <Link href="/" aria-label="Tabli, accueil"><Logo tone="dark" size={32} /></Link>
-                    <nav className={s.navLinks} aria-label="Navigation principale">
-                        <a href="#fonctionnalites" className={s.hideSm}>Fonctionnalités</a>
-                        <a href="#comment" className={s.hideSm}>Comment ça marche</a>
-                        <Link href="/admin/login" className={s.navCta}>Espace restaurateur</Link>
+                    <Link href="/" aria-label={t("Tabli, accueil")}><Logo tone="dark" size={32} /></Link>
+                    <nav className={s.navLinks} aria-label={t("Navigation principale")}>
+                        <a href="#fonctionnalites" className={s.hideSm}>{t("Fonctionnalités")}</a>
+                        <a href="#comment" className={s.hideSm}>{t("Comment ça marche")}</a>
+                        <LanguageSwitcher compact />
+                        <Link href="/admin/login" className={s.navCta}>{t("Espace restaurateur")}</Link>
                     </nav>
                 </div>
             </header>
@@ -50,21 +54,21 @@ export default async function Home({ searchParams }) {
             <section className={s.hero}>
                 <div className={`${s.wrap} ${s.heroGrid}`}>
                     <div>
-                        <p className={s.eyebrow}>Le menu en réalité augmentée</p>
-                        <h1 className={`${s.display} ${s.title}`}>Le menu<br /><em>prend vie.</em></h1>
-                        <p className={s.sub}>Découvrez les plats à taille réelle sur votre table. Un scan suffit pour explorer la carte et passer commande.</p>
+                        <p className={s.eyebrow}>{t("Le menu en réalité augmentée")}</p>
+                        <h1 className={`${s.display} ${s.title}`}>{t("Le menu")}<br /><em>{t("prend vie.")}</em></h1>
+                        <p className={s.sub}>{t("Découvrez les plats à taille réelle sur votre table. Un scan suffit pour explorer la carte et passer commande.")}</p>
                         <div className={s.ctas}>
-                            <Link href="/scan" className={s.btnMain}><QrCode size={20} /> Scanner ma table</Link>
-                            <Link href="/inscription" className={s.btnGhost}>Inscrire mon restaurant</Link>
+                            <Link href="/scan" className={s.btnMain}><QrCode size={20} /> {t("Scanner ma table")}</Link>
+                            <Link href="/inscription" className={s.btnGhost}>{t("Inscrire mon restaurant")}</Link>
                         </div>
                         <div className={s.trust}>
-                            <span><Check size={16} /> Sans application</span>
-                            <span><Check size={16} /> Android et iPhone</span>
+                            <span><Check size={16} /> {t("Sans application")}</span>
+                            <span><Check size={16} /> {t("Android et iPhone")}</span>
                         </div>
                     </div>
                     <figure className={s.stage}>
                         <Image src="/images/table-potagere.webp"
-                            alt="Assiette de légumes colorés, avocat et pois chiches sur une table en bois"
+                            alt={t("Assiette de légumes colorés, avocat et pois chiches sur une table en bois")}
                             fill sizes="(max-width: 800px) 100vw, 50vw" preload />
 
                     </figure>
@@ -74,35 +78,35 @@ export default async function Home({ searchParams }) {
             {/* ---------- Fonctionnalités ---------- */}
             <section id="fonctionnalites" className={s.section}>
                 <div className={s.wrap}>
-                    <p className={s.eyebrow}>Fonctionnalités</p>
-                    <h2 className={`${s.display} ${s.h2}`}>À la carte, en trois dimensions.</h2>
-                    <p className={s.h2Sub}>Vos clients découvrent chaque plat comme s’il était déjà servi : en 3D, à sa vraie taille, sur leur propre table.</p>
+                    <p className={s.eyebrow}>{t("Fonctionnalités")}</p>
+                    <h2 className={`${s.display} ${s.h2}`}>{t("À la carte, en trois dimensions.")}</h2>
+                    <p className={s.h2Sub}>{t("Vos clients découvrent chaque plat comme s’il était déjà servi : en 3D, à sa vraie taille, sur leur propre table.")}</p>
                     <div className={s.bento}>
                         <div className={`${s.card} ${s.span4}`}>
 
                             <span className={s.icon}><Smartphone size={22} /></span>
-                            <h3>Le plat posé sur la table</h3>
-                            <p>Un appui sur « Voir sur ma table » : la caméra s’ouvre et le plat apparaît devant le client, à sa taille réelle. Il peut tourner autour et s’approcher.</p>
+                            <h3>{t("Le plat posé sur la table")}</h3>
+                            <p>{t("Un appui sur « Voir sur ma table » : la caméra s’ouvre et le plat apparaît devant le client, à sa taille réelle. Il peut tourner autour et s’approcher.")}</p>
                         </div>
                         <div className={`${s.card} ${s.span2}`}>
                             <span className={s.icon}><Box size={22} /></span>
                             <div className={s.big}><span className={s.gradText}>360°</span></div>
-                            <p style={{ marginTop: 8 }}>Chaque plat en 3D, à tourner du bout du doigt.</p>
+                            <p style={{ marginTop: 8 }}>{t("Chaque plat en 3D, à tourner du bout du doigt.")}</p>
                         </div>
                         <div className={`${s.card} ${s.span2}`}>
                             <span className={s.icon}><QrCode size={22} /></span>
-                            <h3>QR code par table</h3>
-                            <p>Le client scanne, le menu s’ouvre. Aucune application à installer.</p>
+                            <h3>{t("QR code par table")}</h3>
+                            <p>{t("Le client scanne, le menu s’ouvre. Aucune application à installer.")}</p>
                         </div>
                         <div className={`${s.card} ${s.span2}`}>
                             <span className={s.icon}><ShoppingBag size={22} /></span>
-                            <h3>Commande à table</h3>
-                            <p>Tailles, suppléments, quantités : la commande arrive directement au restaurant.</p>
+                            <h3>{t("Commande à table")}</h3>
+                            <p>{t("Tailles, suppléments, quantités : la commande arrive directement au restaurant.")}</p>
                         </div>
                         <div className={`${s.card} ${s.span2}`}>
                             <span className={s.icon}><RefreshCw size={22} /></span>
-                            <h3>Toujours à jour</h3>
-                            <p>Prix, plats du jour, ruptures : modifiez votre menu en un instant.</p>
+                            <h3>{t("Toujours à jour")}</h3>
+                            <p>{t("Prix, plats du jour, ruptures : modifiez votre menu en un instant.")}</p>
                         </div>
                     </div>
                 </div>
@@ -111,15 +115,15 @@ export default async function Home({ searchParams }) {
             {/* ---------- Comment ça marche ---------- */}
             <section id="comment" className={s.section}>
                 <div className={s.wrap}>
-                    <p className={s.eyebrow}>Pour les restaurants</p>
-                    <h2 className={`${s.display} ${s.h2}`}>Comment ça marche</h2>
-                    <p className={s.h2Sub}>Quatre étapes pour passer d’un menu papier à un menu en 3D.</p>
+                    <p className={s.eyebrow}>{t("Pour les restaurants")}</p>
+                    <h2 className={`${s.display} ${s.h2}`}>{t("Comment ça marche")}</h2>
+                    <p className={s.h2Sub}>{t("Quatre étapes pour passer d’un menu papier à un menu en 3D.")}</p>
                     <div className={s.steps}>
                         {STEPS.map(({ icon: Icon, title, text }, i) => (
                             <div key={title} className={s.step}>
                                 <div className={s.stepNum}><span>0{i + 1}</span><span className={s.icon}><Icon size={20} /></span></div>
-                                <h3>{title}</h3>
-                                <p>{text}</p>
+                                <h3>{t(title)}</h3>
+                                <p>{t(text)}</p>
                             </div>
                         ))}
                     </div>
@@ -130,8 +134,8 @@ export default async function Home({ searchParams }) {
             {restaurants.length > 0 && (
                 <section className={s.section}>
                     <div className={s.wrap}>
-                        <p className={s.eyebrow}>Ils sont sur Tabli</p>
-                        <h2 className={`${s.display} ${s.h2}`} style={{ marginBottom: 40 }}>Les restaurants</h2>
+                        <p className={s.eyebrow}>{t("Ils sont sur Tabli")}</p>
+                        <h2 className={`${s.display} ${s.h2}`} style={{ marginBottom: 40 }}>{t("Les restaurants")}</h2>
                         <div className={s.restos}>
                             {restaurants.map((r) => (
                                 <Link key={r.slug} href={`/r/${r.slug}`} className={s.resto}>
@@ -156,10 +160,10 @@ export default async function Home({ searchParams }) {
                 <div className={s.wrap}>
                     <div className={s.cta}>
                         <div>
-                            <h2 className={s.display}>Votre restaurant, à la carte.</h2>
-                            <p>Inscrivez votre restaurant : notre équipe valide votre compte et vous accompagne pour mettre vos plats en 3D.</p>
+                            <h2 className={s.display}>{t("Votre restaurant, à la carte.")}</h2>
+                            <p>{t("Inscrivez votre restaurant : notre équipe valide votre compte et vous accompagne pour mettre vos plats en 3D.")}</p>
                         </div>
-                        <Link href="/inscription" className={s.btnDark}><Sparkles size={18} /> Inscrire mon restaurant</Link>
+                        <Link href="/inscription" className={s.btnDark}><Sparkles size={18} /> {t("Inscrire mon restaurant")}</Link>
                     </div>
                 </div>
             </section>
@@ -168,11 +172,11 @@ export default async function Home({ searchParams }) {
                 <div className={`${s.wrap} ${s.footerIn}`}>
                     <Logo tone="dark" size={30} />
                     <div className={s.footerLinks}>
-                        <Link href="/scan">Scanner ma table</Link>
-                        <Link href="/inscription">Inscrire mon restaurant</Link>
-                        <Link href="/admin/login">Connexion</Link>
+                        <Link href="/scan">{t("Scanner ma table")}</Link>
+                        <Link href="/inscription">{t("Inscrire mon restaurant")}</Link>
+                        <Link href="/admin/login">{t("Connexion")}</Link>
                     </div>
-                    <span>© {new Date().getFullYear()} Tabli</span>
+                    <span>{t("© {n} Tabli", { n: new Date().getFullYear() })}</span>
                 </div>
             </footer>
         </main>

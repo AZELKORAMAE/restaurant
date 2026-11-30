@@ -5,6 +5,7 @@ import DishViewer3D from '@/components/ar/DishViewer3D';
 import DishScanStudio from '@/components/admin/DishScanStudio';
 import ModelStudio from '@/components/admin/ModelStudio';
 import { uploadFile } from '@/lib/upload-client';
+import { useI18n, rich } from '@/i18n/client';
 
 const SOURCE_LABEL = { scan: 'Scan 3D réel', ai: 'Reconstruction IA', plate: 'Aperçu depuis la photo' };
 
@@ -26,6 +27,7 @@ const LUXURY_TIPS = [
  * server (automatic scan, studio) are available once the dish has been saved (`dishId`).
  */
 export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, onImportBusyChange, features = {}, canAutoScan = false }) {
+    const { t } = useI18n();
     const [captureOpen, setCaptureOpen] = useState(false);
     const [studioOpen, setStudioOpen] = useState(false);
     const [tipsOpen, setTipsOpen] = useState(false);
@@ -66,7 +68,7 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
         e.target.value = '';
         if (!file) return;
         const ext = file.name.toLowerCase().split('.').pop();
-        if (!['glb', 'usdz'].includes(ext)) return alert('Formats acceptés : .glb (Android / Web) et .usdz (iPhone).');
+        if (!['glb', 'usdz'].includes(ext)) return alert(t("Formats acceptés : .glb (Android / Web) et .usdz (iPhone)."));
         onImportBusyChange(true);
         setBusy('upload');
         setProgress(0);
@@ -86,7 +88,7 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
                 await attach({ glb: url, source: 'scan', usdz: null });
             }
         } catch (err) {
-            alert("Erreur d'import : " + err.message);
+            alert(t("Erreur d'import : {message}", { message: err.message }));
         } finally {
             setBusy('');
             setProgress(null);
@@ -95,7 +97,7 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
     };
 
     const generatePreview = async () => {
-        if (!photo) return alert("Ajoutez d'abord la photo principale du plat.");
+        if (!photo) return alert(t("Ajoutez d'abord la photo principale du plat."));
         setBusy('plate');
         try {
             const { generatePlateGlb } = await import('@/lib/plate-generator');
@@ -103,14 +105,14 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
             const url = await uploadFile(blob, { filename: 'apercu-3d.glb' });
             await attach({ glb: url, source: 'plate' });
         } catch (err) {
-            alert("Impossible de générer l'aperçu : " + err.message);
+            alert(t("Impossible de générer l'aperçu : {message}", { message: err.message }));
         } finally {
             setBusy('');
         }
     };
 
     const autoScan = async () => {
-        if (!dishId) return alert('Enregistrez le plat une première fois, puis lancez le scan automatique.');
+        if (!dishId) return alert(t("Enregistrez le plat une première fois, puis lancez le scan automatique."));
         setBusy('auto');
         try {
             await fetch(`/api/dishes/${dishId}`, {
@@ -121,14 +123,14 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
             if (!json.success) throw new Error(json.error);
             onChange({ ...m, ...json.data });
         } catch (err) {
-            alert(err.message);
+            alert(t(err.message));
         } finally {
             setBusy('');
         }
     };
 
     const remove = () => {
-        if (!confirm('Retirer le modèle 3D de ce plat ?')) return;
+        if (!confirm(t("Retirer le modèle 3D de ce plat ?"))) return;
         set({ glb: null, usdz: null, source: null, status: 'none', error: null, dimensions: null });
     };
 
@@ -137,10 +139,10 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
 
     const filePicker = (
         <div style={card}>
-            <label htmlFor="dish-model-file" style={{ display: 'block', fontWeight: 700, marginBottom: 6 }}>Importer un fichier 3D</label>
-            <p id="dish-model-formats" style={{ color: 'var(--glovo-gray)', marginBottom: 10 }}>Formats acceptés : GLB ou USDZ.</p>
+            <label htmlFor="dish-model-file" style={{ display: 'block', fontWeight: 700, marginBottom: 6 }}>{t("Importer un fichier 3D")}</label>
+            <p id="dish-model-formats" style={{ color: 'var(--glovo-gray)', marginBottom: 10 }}>{t("Formats acceptés : GLB ou USDZ.")}</p>
             <label style={{ display: 'block', marginBottom: 12 }}>
-                Largeur réelle du plat (cm)
+                {t("Largeur réelle du plat (cm)")}
                 <input type="number" required min="1" max="200" step="any" value={m.realDiameterCm ?? ''}
                     onChange={e => set({ realDiameterCm: e.target.value === '' ? '' : Number(e.target.value) })}
                     style={{ marginLeft: 8, width: 80, padding: 6 }} />
@@ -149,8 +151,8 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
                 accept=".glb,.usdz,model/gltf-binary,model/vnd.usdz+zip" onChange={importModel}
                 disabled={!!busy || !(m.realDiameterCm >= 1 && m.realDiameterCm <= 200)} style={{ maxWidth: '100%' }} />
             <p role="status" style={{ color: 'var(--glovo-green)' }}>
-                {busy === 'upload' ? `Import en cours… ${Math.round((progress || 0) * 100)} %`
-                    : busy === 'process' ? 'Préparation du modèle…' : m.glb ? 'Modèle 3D prêt.' : ''}
+                {busy === 'upload' ? t("Import en cours… {n} %", { n: Math.round((progress || 0) * 100) })
+                    : busy === 'process' ? t("Préparation du modèle…") : m.glb ? t("Modèle 3D prêt.") : ''}
             </p>
         </div>
     );
@@ -158,9 +160,9 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
     if (!dishId) {
         return (
             <section style={{ ...box, background: 'var(--accent-soft)' }}>
-                <h3 style={{ marginBottom: 12 }}>Modèle 3D du plat</h3>
+                <h3 style={{ marginBottom: 12 }}>{t("Modèle 3D du plat")}</h3>
                 {filePicker}
-                {m.glb && <button type="button" disabled={!!busy} onClick={remove} style={btn()}>Retirer le fichier</button>}
+                {m.glb && <button type="button" disabled={!!busy} onClick={remove} style={btn()}>{t("Retirer le fichier")}</button>}
             </section>
         );
     }
@@ -169,24 +171,24 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
         <div style={box}>
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '1rem', marginBottom: '1rem', flexWrap: 'wrap' }}>
                 <h3 style={{ fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-                    <Box size={18} /> Plat en 3D & réalité augmentée
+                    <Box size={18} /> {t("Plat en 3D & réalité augmentée")}
                 </h3>
-                {m.status === 'ready' && <span style={{ fontSize: '0.75rem', fontWeight: 800, background: '#dcfce7', color: '#166534', padding: '0.25rem 0.6rem', borderRadius: '1rem' }}>{SOURCE_LABEL[m.source] || 'Modèle prêt'}</span>}
+                {m.status === 'ready' && <span style={{ fontSize: '0.75rem', fontWeight: 800, background: '#dcfce7', color: '#166534', padding: '0.25rem 0.6rem', borderRadius: '1rem' }}>{t(SOURCE_LABEL[m.source] || 'Modèle prêt')}</span>}
             </div>
 
             {m.status === 'ready' && m.glb && (
                 <div style={{ marginBottom: '1rem' }}>
                     <DishViewer3D model3d={m} name="Aperçu" poster={photo} height={280} compact />
                     <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'center', flexWrap: 'wrap', marginTop: '0.8rem' }}>
-                        {d?.widthCm ? <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>Taille réelle : {d.widthCm} × {d.depthCm} × {d.heightCm} cm</span> : null}
+                        {d?.widthCm ? <span style={{ fontSize: '0.85rem', fontWeight: 700 }}>{t("Taille réelle : {widthCm} × {depthCm} × {heightCm} cm", { widthCm: d.widthCm, depthCm: d.depthCm, heightCm: d.heightCm })}</span> : null}
                         <span style={{ flex: 1 }} />
                         {dishId ? (
-                            <button type="button" onClick={() => setStudioOpen(true)} style={btn('#1a1a1a', 'white')}><SlidersHorizontal size={16} /> Studio 3D</button>
-                        ) : <span style={{ fontSize: '0.75rem', color: 'var(--glovo-gray)' }}>Enregistrez le plat pour ouvrir le Studio 3D</span>}
-                        <button type="button" onClick={remove} style={{ ...btn(), color: '#b91c1c' }} aria-label="Retirer le modèle"><Trash2 size={16} /></button>
+                            <button type="button" onClick={() => setStudioOpen(true)} style={btn('#1a1a1a', 'white')}><SlidersHorizontal size={16} /> {t("Studio 3D")}</button>
+                        ) : <span style={{ fontSize: '0.75rem', color: 'var(--glovo-gray)' }}>{t("Enregistrez le plat pour ouvrir le Studio 3D")}</span>}
+                        <button type="button" onClick={remove} style={{ ...btn(), color: '#b91c1c' }} aria-label={t("Retirer le modèle")}><Trash2 size={16} /></button>
                     </div>
                     <p style={{ fontSize: '0.75rem', color: 'var(--glovo-gray)', marginTop: 6 }}>
-                        Studio 3D : mise à niveau, taille réelle exacte, suppression de la table, qualité. Indispensable pour un rendu haut de gamme.
+                        {t("Studio 3D : mise à niveau, taille réelle exacte, suppression de la table, qualité. Indispensable pour un rendu haut de gamme.")}
                     </p>
                 </div>
             )}
@@ -195,18 +197,18 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
                 <div style={{ ...card, display: 'flex', alignItems: 'center', gap: '0.8rem', marginBottom: '1rem' }}>
                     <Loader2 size={20} className="spin-slow" />
                     <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{m.provider === 'kiri' ? 'Photogrammétrie en cours' : 'Reconstruction 3D en cours'}… {m.progress ? `${m.progress}%` : ''}</div>
+                        <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{m.provider === 'kiri' ? t("Photogrammétrie en cours") : t("Reconstruction 3D en cours")}… {m.progress ? `${m.progress}%` : ''}</div>
                         <div style={{ height: 6, background: '#eee', borderRadius: 3, marginTop: 6 }}>
                             <div style={{ height: '100%', width: `${m.progress || 3}%`, background: '#42775b', borderRadius: 3, transition: 'width 0.5s' }} />
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--glovo-gray)', marginTop: 4 }}>{m.provider === 'kiri' ? 'Comptez 10 à 30 minutes' : 'Comptez 2 à 5 minutes'}. Vous pouvez fermer cette fenêtre, le résultat apparaîtra ici.</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--glovo-gray)', marginTop: 4 }}>{m.provider === 'kiri' ? t("Comptez 10 à 30 minutes") : t("Comptez 2 à 5 minutes")}{t(". Vous pouvez fermer cette fenêtre, le résultat apparaîtra ici.")}</div>
                     </div>
                 </div>
             )}
 
             {(busy === 'process' || busy === 'plate') && (
                 <div style={{ ...card, display: 'flex', alignItems: 'center', gap: 8, marginBottom: '1rem', fontSize: '0.9rem' }}>
-                    <Loader2 size={18} className="spin-slow" /> Optimisation du modèle : mise à l’échelle réelle, nettoyage, textures…
+                    <Loader2 size={18} className="spin-slow" /> {t("Optimisation du modèle : mise à l’échelle réelle, nettoyage, textures…")}
                 </div>
             )}
 
@@ -217,12 +219,12 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
             {/* Guide */}
             <div style={{ ...card, marginBottom: '0.8rem', border: '1px solid #ead9b8' }}>
                 <button type="button" onClick={() => setTipsOpen((v) => !v)} style={{ display: 'flex', width: '100%', alignItems: 'center', justifyContent: 'space-between', fontWeight: 800, fontSize: '0.9rem' }}>
-                    <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Sparkles size={16} color="#42775b" /> Guide pour un rendu « vitrine »</span>
+                    <span style={{ display: 'flex', gap: 6, alignItems: 'center' }}><Sparkles size={16} color="#42775b" /> {t("Guide pour un rendu « vitrine »")}</span>
                     {tipsOpen ? <ChevronUp size={18} /> : <ChevronDown size={18} />}
                 </button>
                 {tipsOpen && (
                     <ol style={{ margin: '0.8rem 0 0 1.1rem', display: 'grid', gap: 6, fontSize: '0.82rem' }}>
-                        {LUXURY_TIPS.map(([t, d2]) => <li key={t}><strong>{t}.</strong> {d2}</li>)}
+                        {LUXURY_TIPS.map(([title, d2]) => <li key={title}><strong>{t(title)}.</strong> {t(d2)}</li>)}
                     </ol>
                 )}
             </div>
@@ -230,16 +232,16 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
             <div style={{ display: 'grid', gap: '0.8rem' }}>
                 {/* 1. Scan */}
                 <div style={card}>
-                    <div style={{ fontWeight: 800, fontSize: '0.9rem', marginBottom: 4 }}>① Scanner le plat avec la caméra</div>
+                    <div style={{ fontWeight: 800, fontSize: '0.9rem', marginBottom: 4 }}>{t("① Scanner le plat avec la caméra")}</div>
                     <p style={{ fontSize: '0.8rem', color: 'var(--glovo-gray)', marginBottom: '0.7rem' }}>
-                        Capture guidée en 3 hauteurs avec contrôle de netteté. {features.photogrammetry ? `${minPhotos} photos minimum pour la photogrammétrie (idéal : 40 à 60).` : ''}
+                        {t("Capture guidée en 3 hauteurs avec contrôle de netteté.")} {features.photogrammetry ? t("{minPhotos} photos minimum pour la photogrammétrie (idéal : 40 à 60).", { minPhotos }) : ''}
                     </p>
                     <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
-                        <button type="button" onClick={() => setCaptureOpen(true)} style={btn('var(--tabli-mint)')}><ScanLine size={18} /> {m.captureImages?.length ? 'Compléter le scan' : 'Lancer le scan'}</button>
+                        <button type="button" onClick={() => setCaptureOpen(true)} style={btn('var(--tabli-mint)')}><ScanLine size={18} /> {m.captureImages?.length ? t("Compléter le scan") : t("Lancer le scan")}</button>
                         {m.captureImages?.length > 0 && (
                             <>
-                                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: enoughPhotos ? '#166534' : '#92400e' }}>{m.captureImages.length} photos{features.photogrammetry && !enoughPhotos ? ` (min. ${minPhotos})` : ''}</span>
-                                <button type="button" onClick={() => confirm('Supprimer toutes les photos du scan ?') && set({ captureImages: [] })} style={{ ...btn(), padding: '0.4rem 0.6rem' }} aria-label="Supprimer les photos"><Trash2 size={14} /></button>
+                                <span style={{ fontSize: '0.8rem', fontWeight: 700, color: enoughPhotos ? '#166534' : '#92400e' }}>{t("{length} photos", { length: m.captureImages.length })}{features.photogrammetry && !enoughPhotos ? t(" (min. {minPhotos})", { minPhotos }) : ''}</span>
+                                <button type="button" onClick={() => confirm(t("Supprimer toutes les photos du scan ?")) && set({ captureImages: [] })} style={{ ...btn(), padding: '0.4rem 0.6rem' }} aria-label={t("Supprimer les photos")}><Trash2 size={14} /></button>
                             </>
                         )}
                     </div>
@@ -253,15 +255,15 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
                             {!features.autoScan ? (
                                 <p style={{ fontSize: '0.78rem', color: 'var(--glovo-gray)', display: 'flex', gap: 6 }}>
                                     <Info size={14} style={{ flexShrink: 0, marginTop: 2 }} />
-                                    Le scan automatique n’est pas encore activé sur la plateforme. Vos photos sont conservées ; vous pouvez importer un fichier.
+                                    {t("Le scan automatique n’est pas encore activé sur la plateforme. Vos photos sont conservées ; vous pouvez importer un fichier.")}
                                 </p>
                             ) : !canAutoScan ? (
                                 <p style={{ fontSize: '0.8rem', color: '#92400e', display: 'flex', gap: 6, alignItems: 'center' }}>
-                                    <Crown size={15} /> La transformation automatique des photos en 3D est incluse dans l’offre <strong>Premium</strong> (onglet Abonnement).
+                                    <Crown size={15} /> {rich(t("La transformation automatique des photos en 3D est incluse dans l’offre {plan} (onglet Abonnement)."), { plan: <strong>{t("Premium")}</strong> })}
                                 </p>
                             ) : (
                                 <button type="button" onClick={autoScan} disabled={busy === 'auto' || m.status === 'processing' || (features.photogrammetry && !enoughPhotos)} style={btn('linear-gradient(135deg,#1a1a1a,#4a3a1e)', 'white')}>
-                                    <Sparkles size={18} color="#a9daba" /> {busy === 'auto' ? 'Envoi des photos…' : features.photogrammetry ? 'Créer le scan 3D (photogrammétrie 4K)' : 'Créer le modèle 3D'}
+                                    <Sparkles size={18} color="#a9daba" /> {busy === 'auto' ? t("Envoi des photos…") : features.photogrammetry ? t("Créer le scan 3D (photogrammétrie 4K)") : t("Créer le modèle 3D")}
                                 </button>
                             )}
                         </div>
@@ -272,13 +274,13 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
 
                 {/* 3. Instant preview */}
                 <div style={card}>
-                    <div style={{ fontWeight: 800, fontSize: '0.9rem', marginBottom: 4 }}>③ Aperçu 3D instantané depuis la photo</div>
+                    <div style={{ fontWeight: 800, fontSize: '0.9rem', marginBottom: 4 }}>{t("③ Aperçu 3D instantané depuis la photo")}</div>
                     <p style={{ fontSize: '0.8rem', color: 'var(--glovo-gray)', marginBottom: '0.7rem' }}>
-                        Une assiette en 3D au diamètre réel avec la photo du plat, en attendant un vrai scan.
+                        {t("Une assiette en 3D au diamètre réel avec la photo du plat, en attendant un vrai scan.")}
                     </p>
                     <div style={{ display: 'flex', gap: '0.8rem', alignItems: 'center', flexWrap: 'wrap' }}>
                         <button type="button" onClick={generatePreview} disabled={!!busy || !photo} style={btn()}>
-                            <Wand2 size={18} /> {busy === 'plate' ? 'Génération…' : 'Générer l’aperçu'}
+                            <Wand2 size={18} /> {busy === 'plate' ? t("Génération…") : t("Générer l’aperçu")}
                         </button>
 
                     </div>

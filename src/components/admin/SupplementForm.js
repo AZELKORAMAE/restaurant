@@ -1,8 +1,10 @@
 "use client";
 import React, { useState } from 'react';
 import { X, Save, Image as ImageIcon, Upload } from 'lucide-react';
+import { useI18n } from '@/i18n/client';
 
 export default function SupplementForm({ onSave, onCancel, initialData = null }) {
+    const { t } = useI18n();
     const [formData, setFormData] = useState(initialData ? {
         name: initialData.name,
         price: initialData.price,
@@ -47,7 +49,7 @@ export default function SupplementForm({ onSave, onCancel, initialData = null })
                 setSelectedStockIcon(null);
             }
         } catch (err) {
-            alert("Erreur lors de l'upload");
+            alert(t("Erreur lors de l'upload"));
         } finally {
             setUploading(false);
         }
@@ -87,25 +89,25 @@ export default function SupplementForm({ onSave, onCancel, initialData = null })
                 padding: '2rem'
             }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2rem' }}>
-                    <h2 style={{ fontSize: '1.5rem', fontWeight: 700 }}>{initialData ? 'Modifier le Supplément' : 'Ajouter un Supplément'}</h2>
+                    <h2 style={{ fontSize: '1.5rem', fontWeight: 700 }}>{initialData ? t("Modifier le Supplément") : t("Ajouter un Supplément")}</h2>
                     <button onClick={onCancel}><X size={24} /></button>
                 </div>
 
                 <form onSubmit={handleSubmit}>
                     <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1.5rem', marginBottom: '1.5rem' }}>
                         <div>
-                            <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600 }}>Nom du Supplément</label>
+                            <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600 }}>{t("Nom du Supplément")}</label>
                             <input
                                 type="text"
                                 required
                                 value={formData.name}
                                 onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                                placeholder="ex: Fromage Supplémentaire"
+                                placeholder={t("ex: Fromage Supplémentaire")}
                                 style={{ width: '100%', padding: '0.8rem', borderRadius: '0.5rem', border: '1px solid #ddd' }}
                             />
                         </div>
                         <div>
-                            <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600 }}>Prix (DH)</label>
+                            <label style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600 }}>{t("Prix (DH)")}</label>
                             <input
                                 type="number"
                                 step="0.01"
@@ -119,25 +121,25 @@ export default function SupplementForm({ onSave, onCancel, initialData = null })
                     </div>
 
                     <div style={{ marginBottom: '2rem' }}>
-                        <label style={{ display: 'block', marginBottom: '1rem', fontWeight: 600 }}>Icône du Supplément</label>
+                        <label style={{ display: 'block', marginBottom: '1rem', fontWeight: 600 }}>{t("Icône du Supplément")}</label>
 
                         {/* Selected Icon Preview */}
                         <div style={{ marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '1rem' }}>
                             {formData.image ? (
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', background: '#f8fafc', borderRadius: '1rem', border: '1px solid #e2e8f0' }}>
                                     <img src={formData.image} style={{ width: '40px', height: '40px', objectFit: 'contain' }} />
-                                    <span style={{ fontSize: '0.9rem', color: '#64748b' }}>Image actuelle</span>
-                                    <button type="button" onClick={() => setFormData(prev => ({ ...prev, image: '' }))} style={{ color: '#ef4444', fontSize: '0.8rem' }}>Supprimer</button>
+                                    <span style={{ fontSize: '0.9rem', color: '#64748b' }}>{t("Image actuelle")}</span>
+                                    <button type="button" onClick={() => setFormData(prev => ({ ...prev, image: '' }))} style={{ color: '#ef4444', fontSize: '0.8rem' }}>{t("Supprimer")}</button>
                                 </div>
                             ) : (
                                 <div style={{ padding: '1rem', border: '2px dashed #e2e8f0', borderRadius: '1rem', color: '#94a3b8', fontSize: '0.9rem' }}>
-                                    Aucune image sélectionnée
+                                    {t("Aucune image sélectionnée")}
                                 </div>
                             )}
                         </div>
 
                         {/* Library */}
-                        <label style={{ display: 'block', fontSize: '0.85rem', color: '#64748b', marginBottom: '0.5rem' }}>Bibliothèque d'icônes</label>
+                        <label style={{ display: 'block', fontSize: '0.85rem', color: '#64748b', marginBottom: '0.5rem' }}>{t("Bibliothèque d'icônes")}</label>
                         <div style={{
                             display: 'grid',
                             gridTemplateColumns: 'repeat(auto-fill, minmax(70px, 1fr))',
@@ -169,7 +171,7 @@ export default function SupplementForm({ onSave, onCancel, initialData = null })
                             ))}
                         </div>
 
-                        <label style={{ display: 'block', fontSize: '0.85rem', color: '#64748b', marginBottom: '0.5rem' }}>Ou uploader une image personnalisée</label>
+                        <label style={{ display: 'block', fontSize: '0.85rem', color: '#64748b', marginBottom: '0.5rem' }}>{t("Ou uploader une image personnalisée")}</label>
                         <label style={{
                             display: 'flex',
                             alignItems: 'center',
@@ -183,7 +185,7 @@ export default function SupplementForm({ onSave, onCancel, initialData = null })
                             color: '#666'
                         }}>
                             <Upload size={18} />
-                            {uploading ? 'Chargement...' : 'Choisir un fichier'}
+                            {uploading ? t("Chargement...") : t("Choisir un fichier")}
                             <input type="file" hidden accept="image/*" onChange={handleFileUpload} disabled={uploading} />
                         </label>
                     </div>
@@ -196,15 +198,15 @@ export default function SupplementForm({ onSave, onCancel, initialData = null })
                             onChange={(e) => setFormData(prev => ({ ...prev, isActive: e.target.checked }))}
                             style={{ width: '1.2rem', height: '1.2rem', cursor: 'pointer' }}
                         />
-                        <label htmlFor="supplementIsActive" style={{ fontWeight: 600, cursor: 'pointer' }}>Supplément Actif</label>
+                        <label htmlFor="supplementIsActive" style={{ fontWeight: 600, cursor: 'pointer' }}>{t("Supplément Actif")}</label>
                     </div>
 
                     <div style={{ display: 'flex', gap: '1rem' }}>
                         <button type="submit" className="btn-primary" style={{ flex: 1, justifyContent: 'center' }} disabled={uploading}>
-                            <Save size={20} /> {initialData ? 'Enregistrer' : 'Ajouter'}
+                            <Save size={20} /> {initialData ? t("Enregistrer") : t("Ajouter")}
                         </button>
                         <button type="button" onClick={onCancel} style={{ flex: 1, padding: '1rem', borderRadius: 'var(--radius-xl)', border: '1px solid #ddd' }}>
-                            Annuler
+                            {t("Annuler")}
                         </button>
                     </div>
                 </form>

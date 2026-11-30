@@ -2,8 +2,11 @@
 import React from 'react';
 import Link from 'next/link';
 import { ShoppingCart, User, Search } from 'lucide-react';
+import { useI18n } from '@/i18n/client';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 export default function Header({ restaurant = null, tableNumber = null, cartCount = 0, onCartClick, searchQuery, setSearchQuery, dishes = [], collections = [], onSelectDish, onSelectCollection, selectedCollection }) {
+    const { t } = useI18n();
     const [showSuggestions, setShowSuggestions] = React.useState(false);
 
     const suggestions = searchQuery.length > 0 ? {
@@ -44,7 +47,7 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                             {(restaurant?.name || 'M')[0].toUpperCase()}
                         </span>
                     )}
-                    <span className="hide-mobile" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'var(--font-serif)' }}>{restaurant?.name || 'Menu'}</span>
+                    <span className="hide-mobile" dir="auto" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', fontFamily: 'var(--font-serif)' }}>{restaurant?.name || t("Menu")}</span>
                     {tableNumber && (
                         <span style={{
                             fontSize: '0.7rem',
@@ -54,7 +57,7 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                             borderRadius: '1rem',
                             whiteSpace: 'nowrap'
                         }}>
-                            Table {tableNumber}
+                            {t("Table {tableNumber}", { tableNumber })}
                         </span>
                     )}
                 </Link>
@@ -74,11 +77,11 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                         flexGrow: 1,
                         maxWidth: '300px'
                     }}>
-                        <Search size={18} style={{ position: 'absolute', left: '10px', color: 'var(--glovo-gray)' }} />
+                        <Search size={18} style={{ position: 'absolute', insetInlineStart: '10px', color: 'var(--glovo-gray)' }} />
                         <input
                             type="text"
-                            aria-label="Chercher un plat ou une collection"
-                            placeholder="Chercher un plat…"
+                            aria-label={t("Chercher un plat ou une collection")}
+                            placeholder={t("Chercher un plat…")}
                             value={searchQuery}
                             onChange={(e) => {
                                 setSearchQuery(e.target.value);
@@ -87,7 +90,9 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                             onFocus={() => setShowSuggestions(true)}
                             style={{
                                 width: '100%',
-                                padding: '0.6rem 1rem 0.6rem 2.5rem',
+                                paddingBlock: '0.6rem',
+                                paddingInlineStart: '2.5rem',
+                                paddingInlineEnd: '1rem',
                                 borderRadius: '2rem',
                                 border: '1px solid #eee',
                                 backgroundColor: '#f9f9f9',
@@ -111,7 +116,7 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                             }}>
                                 {suggestions.collections.length > 0 && (
                                     <div style={{ padding: '0.5rem 0' }}>
-                                        <div style={{ padding: '0.5rem 1rem', fontSize: '0.75rem', fontWeight: 800, color: 'var(--glovo-gray)', textTransform: 'uppercase' }}>Catégories</div>
+                                        <div style={{ padding: '0.5rem 1rem', fontSize: '0.75rem', fontWeight: 800, color: 'var(--glovo-gray)', textTransform: 'uppercase' }}>{t("Catégories")}</div>
                                         {suggestions.collections.map(c => (
                                             <div
                                                 key={c._id}
@@ -133,7 +138,7 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                                                 onMouseLeave={(e) => e.currentTarget.style.backgroundColor = 'transparent'}
                                             >
                                                 <img src={c.image} style={{ width: '30px', height: '30px', borderRadius: '0.3rem', objectFit: 'cover', filter: c.isActive === false ? 'grayscale(100%)' : 'none' }} />
-                                                <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{c.name} {c.isActive === false && '(Hors ligne)'}</span>
+                                                <span style={{ fontWeight: 600, fontSize: '0.9rem' }}><bdi>{c.name}</bdi> {c.isActive === false && t("(Hors ligne)")}</span>
                                             </div>
                                         ))}
                                     </div>
@@ -141,7 +146,7 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
 
                                 {suggestions.dishes.length > 0 && (
                                     <div style={{ padding: '0.5rem 0', borderTop: suggestions.collections.length > 0 ? '1px solid #eee' : 'none' }}>
-                                        <div style={{ padding: '0.5rem 1rem', fontSize: '0.75rem', fontWeight: 800, color: 'var(--glovo-gray)', textTransform: 'uppercase' }}>Produits</div>
+                                        <div style={{ padding: '0.5rem 1rem', fontSize: '0.75rem', fontWeight: 800, color: 'var(--glovo-gray)', textTransform: 'uppercase' }}>{t("Produits")}</div>
                                         {suggestions.dishes.map(d => (
                                             <div
                                                 key={d._id}
@@ -164,8 +169,8 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                                             >
                                                 <img src={d.image} style={{ width: '30px', height: '30px', borderRadius: '0.3rem', objectFit: 'cover', filter: d.isActive === false ? 'grayscale(100%)' : 'none' }} />
                                                 <div style={{ display: 'flex', flexDirection: 'column' }}>
-                                                    <span style={{ fontWeight: 600, fontSize: '0.9rem' }}>{d.name} {d.isActive === false && '(Hors ligne)'}</span>
-                                                    <span style={{ fontSize: '0.8rem', color: 'var(--glovo-green)', fontWeight: 700 }}>{d.price}{restaurant?.currency || 'DH'}</span>
+                                                    <span style={{ fontWeight: 600, fontSize: '0.9rem' }}><bdi>{d.name}</bdi> {d.isActive === false && t("(Hors ligne)")}</span>
+                                                    <span style={{ fontSize: '0.8rem', color: 'var(--glovo-green)', fontWeight: 700 }}>{d.price}{restaurant?.currency || t("DH")}</span>
                                                 </div>
                                             </div>
                                         ))}
@@ -182,8 +187,10 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                         />
                     )}
 
+                    <LanguageSwitcher compact />
+
                     <button
-                        aria-label={`Ouvrir le panier, ${cartCount} article(s)`}
+                        aria-label={t("Ouvrir le panier, {cartCount} article(s)", { cartCount })}
                         onClick={onCartClick}
                         style={{
                             backgroundColor: 'var(--tabli-mint)',
@@ -231,24 +238,7 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                 scrollSnapType: 'x mandatory',
                 WebkitOverflowScrolling: 'touch'
             }}>
-                <style>{`
-                    .collections-scroll-container::-webkit-scrollbar {
-                        display: none;
-                    }
-                    .collection-card {
-                        scroll-snap-align: start;
-                        min-width: 100px;
-                    }
-                    @media (max-width: 480px) {
-                        .collection-icon {
-                            width: 50px !important;
-                            height: 50px !important;
-                        }
-                        .collections-scroll-container {
-                            gap: 1.2rem !important;
-                        }
-                    }
-                `}</style>
+                <style>{t("\n                    .collections-scroll-container::-webkit-scrollbar {\n                        display: none;\n                    }\n                    .collection-card {\n                        scroll-snap-align: start;\n                        min-width: 100px;\n                    }\n                    @media (max-width: 480px) {\n                        .collection-icon {\n                            width: 50px !important;\n                            height: 50px !important;\n                        }\n                        .collections-scroll-container {\n                            gap: 1.2rem !important;\n                        }\n                    }\n                ")}</style>
                 <div className="container collections-scroll-container" style={{
                     display: 'flex',
                     gap: '2rem',
@@ -287,9 +277,9 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                                 boxShadow: !selectedCollection ? '0 4px 12px rgba(0,0,0,0.15)' : 'none'
                             }}
                         >
-                            ALL
+                            {t("ALL")}
                         </div>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 700 }}>Tout</span>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 700 }}>{t("Tout")}</span>
                     </div>
                     {collections.map(cat => {
                         const isInactive = cat.isActive === false;
@@ -347,7 +337,7 @@ export default function Header({ restaurant = null, tableNumber = null, cartCoun
                                         zIndex: 5,
                                         boxShadow: '0 2px 5px rgba(0,0,0,0.2)'
                                     }}>
-                                        OFF
+                                        {t("OFF")}
                                     </div>
                                 )}
                             </div>

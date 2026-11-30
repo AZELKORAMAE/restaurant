@@ -5,6 +5,8 @@ import {
     Inbox, Store, Wallet, Settings, LogOut, CheckCircle2, XCircle, PauseCircle, PlayCircle, ExternalLink, Box,
     ShoppingBag, UtensilsCrossed, Trash2, Wrench, Send, MessageCircle, Mail, Copy, X, Crown, LayoutDashboard, Lock, FileText,
 } from 'lucide-react';
+import { useI18n, intlLocale } from '@/i18n/client';
+import LanguageSwitcher from '@/components/LanguageSwitcher';
 
 const STATUS = {
     pending: { label: 'En attente', bg: '#fef3c7', color: '#92400e' },
@@ -19,7 +21,7 @@ const SUB = {
     expired: { label: 'Expiré', bg: '#fee2e2', color: '#991b1b' },
 };
 const PLAN_NAMES = { essentiel: 'Essentiel', pro: 'Pro', premium: 'Premium' };
-const fmt = (d) => (d ? new Date(d).toLocaleDateString('fr-FR') : '—');
+const fmt = (d) => (d ? new Date(d).toLocaleDateString(intlLocale()) : '—');
 const chip = (s) => ({ background: s.bg, color: s.color, fontSize: '0.7rem', fontWeight: 800, padding: '0.15rem 0.55rem', borderRadius: '1rem', whiteSpace: 'nowrap' });
 const btn = (bg, color = 'white') => ({ display: 'flex', alignItems: 'center', gap: 6, padding: '0.55rem 0.9rem', borderRadius: '0.7rem', background: bg, color, fontWeight: 700, fontSize: '0.85rem', whiteSpace: 'nowrap' });
 const input = { width: '100%', padding: '0.7rem 0.8rem', borderRadius: '0.6rem', border: '1px solid #ddd' };
@@ -32,12 +34,13 @@ async function api(url, method = 'GET', body) {
 }
 
 function Modal({ title, onClose, children, width = 560 }) {
+    const { t, tn } = useI18n();
     return (
         <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1rem' }}>
             <div style={{ background: 'white', borderRadius: '1.2rem', width: '100%', maxWidth: width, maxHeight: '90vh', overflowY: 'auto', padding: '1.5rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.2rem' }}>
                     <h2 style={{ fontSize: '1.3rem' }}>{title}</h2>
-                    <button onClick={onClose} aria-label="Fermer"><X size={22} /></button>
+                    <button onClick={onClose} aria-label={t("Fermer")}><X size={22} /></button>
                 </div>
                 {children}
             </div>
@@ -47,20 +50,21 @@ function Modal({ title, onClose, children, width = 560 }) {
 
 /** Sends the access link to the manager: e-mail (automatic when configured), WhatsApp, e-mail app, copy. */
 function ShareModal({ share, restaurant, onClose }) {
+    const { t, tn } = useI18n();
     const [copied, setCopied] = useState(false);
     return (
-        <Modal title="Envoyer l’accès au gérant" onClose={onClose}>
+        <Modal title={t("Envoyer l’accès au gérant")} onClose={onClose}>
             <p style={{ marginBottom: '1rem', color: 'var(--glovo-gray)' }}>
-                {restaurant.name} est validé.{' '}
-                {share.emailSent ? <strong style={{ color: '#166534' }}>Le lien a été envoyé automatiquement par e-mail.</strong>
-                    : share.mailConfigured ? 'L’e-mail automatique n’a pas pu partir : envoyez le lien ci-dessous.'
-                        : 'Envoyez-lui son lien de connexion :'}
+                {t("{name} est validé.", { name: restaurant.name })}{' '}
+                {share.emailSent ? <strong style={{ color: '#166534' }}>{t("Le lien a été envoyé automatiquement par e-mail.")}</strong>
+                    : share.mailConfigured ? t("L’e-mail automatique n’a pas pu partir : envoyez le lien ci-dessous.")
+                        : t("Envoyez-lui son lien de connexion :")}
             </p>
             <pre style={{ whiteSpace: 'pre-wrap', background: '#f9fafb', border: '1px solid #eee', borderRadius: '0.8rem', padding: '1rem', fontSize: '0.85rem', fontFamily: 'inherit', marginBottom: '1rem' }}>{share.message}</pre>
             <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
-                {share.whatsapp && <a href={share.whatsapp} target="_blank" rel="noreferrer" style={btn('#25D366')}><MessageCircle size={16} /> WhatsApp</a>}
-                <a href={share.mailto} style={btn('#1a1a1a')}><Mail size={16} /> E-mail</a>
-                <button onClick={() => { navigator.clipboard?.writeText(share.message); setCopied(true); }} style={btn('#f3f4f6', '#1a1a1a')}><Copy size={16} /> {copied ? 'Copié !' : 'Copier le message'}</button>
+                {share.whatsapp && <a href={share.whatsapp} target="_blank" rel="noreferrer" style={btn('#25D366')}><MessageCircle size={16} /> {t("WhatsApp")}</a>}
+                <a href={share.mailto} style={btn('#1a1a1a')}><Mail size={16} /> {t("E-mail")}</a>
+                <button onClick={() => { navigator.clipboard?.writeText(share.message); setCopied(true); }} style={btn('#f3f4f6', '#1a1a1a')}><Copy size={16} /> {copied ? t("Copié !") : t("Copier le message")}</button>
             </div>
         </Modal>
     );
@@ -68,6 +72,7 @@ function ShareModal({ share, restaurant, onClose }) {
 
 /** Subscription, plan and restrictions of one restaurant. */
 function ManageModal({ restaurant, onClose, onSaved }) {
+    const { t, tn } = useI18n();
     const [plan, setPlan] = useState(restaurant.plan || 'pro');
     const [amount, setAmount] = useState('');
     const [method, setMethod] = useState('especes');
@@ -80,68 +85,124 @@ function ManageModal({ restaurant, onClose, onSaved }) {
         try {
             await api(`/api/superadmin/restaurants/${restaurant._id}`, 'PATCH', body);
             onSaved(msg);
-        } catch (e) { alert(e.message); } finally { setBusy(false); }
+        } catch (e) { alert(t(e.message)); } finally { setBusy(false); }
     };
     const extend = (addMonths, addDays = 0) => run({ action: 'subscription', plan, addMonths, addDays, amount: Number(amount) || 0, method: Number(amount) ? method : 'offert' }, 'Abonnement prolongé.');
 
     return (
-        <Modal title={`Abonnement & accès — ${restaurant.name}`} onClose={onClose} width={640}>
+        <Modal title={t("Abonnement & accès — {name}", { name: restaurant.name })} onClose={onClose} width={640}>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginBottom: '1.2rem' }}>
-                <span style={chip(SUB[sub.state])}>{SUB[sub.state].label}</span>
-                <span style={{ fontSize: '0.9rem' }}>{sub.state === 'expired' ? `Expiré depuis le ${fmt(sub.endsAt)}` : `Jusqu’au ${fmt(sub.endsAt)} (${sub.daysLeft} j)`}</span>
+                <span style={chip(SUB[sub.state])}>{t(SUB[sub.state].label)}</span>
+                <span style={{ fontSize: '0.9rem' }}>{sub.state === 'expired' ? t("Expiré depuis le {endsAt}", { endsAt: fmt(sub.endsAt) }) : t("Jusqu’au {endsAt} ({daysLeft} j)", { endsAt: fmt(sub.endsAt), daysLeft: sub.daysLeft })}</span>
             </div>
 
-            <h3 style={{ fontSize: '1rem', marginBottom: '0.6rem' }}>Offre</h3>
+            <h3 style={{ fontSize: '1rem', marginBottom: '0.6rem' }}>{t("Offre")}</h3>
             <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1.2rem', flexWrap: 'wrap' }}>
                 {Object.entries(PLAN_NAMES).map(([k, n]) => (
-                    <button key={k} onClick={() => setPlan(k)} style={{ ...btn(plan === k ? '#1a1a1a' : '#f3f4f6', plan === k ? 'white' : '#1a1a1a') }}>{n}</button>
+                    <button key={k} onClick={() => setPlan(k)} style={{ ...btn(plan === k ? '#1a1a1a' : '#f3f4f6', plan === k ? 'white' : '#1a1a1a') }}>{t(n)}</button>
                 ))}
-                {plan !== restaurant.plan && <button disabled={busy} onClick={() => run({ action: 'subscription', plan }, 'Offre modifiée.')} style={btn('#16a34a')}>Enregistrer l’offre</button>}
+                {plan !== restaurant.plan && <button disabled={busy} onClick={() => run({ action: 'subscription', plan }, 'Offre modifiée.')} style={btn('#16a34a')}>{t("Enregistrer l’offre")}</button>}
             </div>
 
-            <h3 style={{ fontSize: '1rem', marginBottom: '0.6rem' }}>Prolonger (paiement reçu en main propre, geste commercial…)</h3>
+            <h3 style={{ fontSize: '1rem', marginBottom: '0.6rem' }}>{t("Prolonger (paiement reçu en main propre, geste commercial…)")}</h3>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.6rem', marginBottom: '0.6rem' }}>
-                <input style={input} type="number" min="0" placeholder="Montant encaissé (optionnel)" value={amount} onChange={(e) => setAmount(e.target.value)} />
+                <input style={input} type="number" min="0" placeholder={t("Montant encaissé (optionnel)")} value={amount} onChange={(e) => setAmount(e.target.value)} />
                 <select style={input} value={method} onChange={(e) => setMethod(e.target.value)}>
-                    <option value="especes">Espèces</option><option value="virement">Virement</option><option value="cheque">Chèque</option><option value="carte">Carte</option>
+                    <option value="especes">{t("Espèces")}</option><option value="virement">{t("Virement")}</option><option value="cheque">{t("Chèque")}</option><option value="carte">{t("Carte")}</option>
                 </select>
             </div>
             <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', marginBottom: '1.4rem' }}>
-                <button disabled={busy} onClick={() => extend(0, 7)} style={btn('#f3f4f6', '#1a1a1a')}>+7 jours</button>
-                <button disabled={busy} onClick={() => extend(1)} style={btn('#1a1a1a')}>+1 mois</button>
-                <button disabled={busy} onClick={() => extend(3)} style={btn('#1a1a1a')}>+3 mois</button>
-                <button disabled={busy} onClick={() => extend(12)} style={btn('#1a1a1a')}>+12 mois</button>
-                <button disabled={busy} onClick={() => confirm('Terminer l’essai maintenant ?') && run({ action: 'subscription', endTrial: true }, 'Essai terminé.')} style={btn('#fee2e2', '#991b1b')}>Terminer l’essai</button>
+                <button disabled={busy} onClick={() => extend(0, 7)} style={btn('#f3f4f6', '#1a1a1a')}>{t("+7 jours")}</button>
+                <button disabled={busy} onClick={() => extend(1)} style={btn('#1a1a1a')}>{t("+1 mois")}</button>
+                <button disabled={busy} onClick={() => extend(3)} style={btn('#1a1a1a')}>{t("+3 mois")}</button>
+                <button disabled={busy} onClick={() => extend(12)} style={btn('#1a1a1a')}>{t("+12 mois")}</button>
+                <button disabled={busy} onClick={() => confirm(t("Terminer l’essai maintenant ?")) && run({ action: 'subscription', endTrial: true }, 'Essai terminé.')} style={btn('#fee2e2', '#991b1b')}>{t("Terminer l’essai")}</button>
             </div>
 
-            <h3 style={{ fontSize: '1rem', marginBottom: '0.6rem', display: 'flex', gap: 6, alignItems: 'center' }}><Lock size={16} /> Restreindre l’accès du gérant</h3>
+            <h3 style={{ fontSize: '1rem', marginBottom: '0.6rem', display: 'flex', gap: 6, alignItems: 'center' }}><Lock size={16} /> {t("Restreindre l’accès du gérant")}</h3>
             <div style={{ display: 'grid', gap: '0.5rem', marginBottom: '0.8rem' }}>
                 {[['readOnly', 'Lecture seule (aucune modification du menu)'], ['ordersDisabled', 'Désactiver les commandes en ligne'], ['threeDDisabled', 'Désactiver la 3D et la réalité augmentée']].map(([k, l]) => (
                     <label key={k} style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                        <input type="checkbox" checked={Boolean(r[k])} onChange={(e) => setR({ ...r, [k]: e.target.checked })} /> {l}
+                        <input type="checkbox" checked={Boolean(r[k])} onChange={(e) => setR({ ...r, [k]: e.target.checked })} /> {t(l)}
                     </label>
                 ))}
                 <label style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-                    Nombre maximum de plats
-                    <input style={{ ...input, width: 110 }} type="number" min="0" placeholder="Offre" value={r.maxDishes ?? ''} onChange={(e) => setR({ ...r, maxDishes: e.target.value })} />
+                    {t("Nombre maximum de plats")}
+                    <input style={{ ...input, width: 110 }} type="number" min="0" placeholder={t("Offre")} value={r.maxDishes ?? ''} onChange={(e) => setR({ ...r, maxDishes: e.target.value })} />
                 </label>
-                <input style={input} placeholder="Message affiché au gérant (optionnel)" value={r.note || ''} onChange={(e) => setR({ ...r, note: e.target.value })} />
+                <input style={input} placeholder={t("Message affiché au gérant (optionnel)")} value={r.note || ''} onChange={(e) => setR({ ...r, note: e.target.value })} />
             </div>
             <button disabled={busy} onClick={() => run({ action: 'restrictions', restrictions: r }, 'Restrictions enregistrées.')} className="btn-primary" style={{ justifyContent: 'center', width: '100%' }}>
-                Enregistrer les restrictions
+                {t("Enregistrer les restrictions")}
             </button>
             <p style={{ fontSize: '0.8rem', color: 'var(--glovo-gray)', marginTop: '0.8rem' }}>
-                Pour bloquer complètement l’accès (connexion impossible), utilisez « Suspendre ».
+                {t("Pour bloquer complètement l’accès (connexion impossible), utilisez « Suspendre ».")}
             </p>
         </Modal>
     );
 }
 
+function ResetCard() {
+    const { t, tn } = useI18n();
+    const [groups, setGroups] = useState(null);
+    const [scope, setScope] = useState({ accounts: true, menu: true, activity: true, files: true });
+    const [confirmText, setConfirmText] = useState('');
+    const [busy, setBusy] = useState(false);
+    const [result, setResult] = useState(null);
+    const [version, setVersion] = useState(0);
+    useEffect(() => { api('/api/superadmin/reset').then(setGroups).catch((e) => alert(t(e.message))); }, [version]);
+
+    const run = async () => {
+        if (!confirm(t("Cette suppression est définitive. Continuer ?"))) return;
+        setBusy(true);
+        try {
+            const res = await api('/api/superadmin/reset', 'POST', { confirm: confirmText, scope });
+            setResult(res.deleted); setConfirmText(''); setVersion((v) => v + 1);
+        } catch (e) { alert(t(e.message)); } finally { setBusy(false); }
+    };
+
+    return (
+        <div className="card" style={{ padding: '1.5rem', border: '1px solid #fecaca', background: '#fffafa' }}>
+            <h3 style={{ marginBottom: 6, color: '#991b1b', display: 'flex', alignItems: 'center', gap: 8 }}><Trash2 size={18} /> {t("Zone de danger : réinitialiser la plateforme")}</h3>
+            <p style={{ fontSize: '0.88rem', color: 'var(--glovo-gray)', marginBottom: '1rem' }}>
+                {t("Efface définitivement les données choisies. Votre compte administrateur et ces paramètres sont toujours conservés.")}
+            </p>
+            {!groups ? <p>{t("Chargement…")}</p> : (
+                <div style={{ display: 'grid', gap: '0.6rem', marginBottom: '1rem' }}>
+                    {Object.entries(groups).map(([key, g]) => (
+                        <label key={key} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', padding: '0.7rem 0.9rem', borderRadius: 12, background: 'white', border: '1px solid #f3d4d4', cursor: 'pointer' }}>
+                            <input type="checkbox" checked={Boolean(scope[key])} onChange={(e) => setScope({ ...scope, [key]: e.target.checked })} style={{ marginTop: 3, accentColor: '#dc2626' }} />
+                            <span>
+                                <strong>{t(g.label)}</strong>
+                                <span style={{ display: 'block', fontSize: '0.8rem', color: 'var(--glovo-gray)' }}>
+                                    {Object.entries(g.counts).map(([n, c]) => `${c} ${t(n).toLowerCase()}`).join(' · ')}
+                                </span>
+                            </span>
+                        </label>
+                    ))}
+                </div>
+            )}
+            <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
+                <input style={{ ...input, maxWidth: 260 }} placeholder={t("Tapez SUPPRIMER")} value={confirmText} onChange={(e) => setConfirmText(e.target.value)} />
+                <button type="button" disabled={busy || confirmText !== 'SUPPRIMER'} onClick={run} style={{ ...btn(confirmText === 'SUPPRIMER' ? '#dc2626' : '#e5a5a5'), padding: '0.75rem 1.1rem' }}>
+                    <Trash2 size={16} /> {busy ? t("Suppression…") : t("Effacer définitivement")}
+                </button>
+            </div>
+            {result && (
+                <p style={{ marginTop: '0.9rem', fontSize: '0.88rem', color: '#166534', fontWeight: 600 }}>
+                    {t("Effacé : {n}.", { n: Object.entries(result).map(([n, c]) => `${c} ${t(n).toLowerCase()}`).join(' · ') })}
+                </p>
+            )}
+        </div>
+    );
+}
+
 function SettingsTab() {
+    const { t, tn } = useI18n();
     const [data, setData] = useState(null);
     const [busy, setBusy] = useState(false);
-    useEffect(() => { api('/api/superadmin/settings').then(setData).catch((e) => alert(e.message)); }, []);
-    if (!data) return <p>Chargement…</p>;
+    useEffect(() => { api('/api/superadmin/settings').then(setData).catch((e) => alert(t(e.message))); }, []);
+    if (!data) return <p>{t("Chargement…")}</p>;
     const s = data.settings;
     const set = (patch) => setData({ ...data, settings: { ...s, ...patch } });
     const save = async () => {
@@ -149,18 +210,18 @@ function SettingsTab() {
         try {
             const saved = await api('/api/superadmin/settings', 'PATCH', s);
             setData({ ...data, settings: saved });
-            alert('Paramètres enregistrés.');
-        } catch (e) { alert(e.message); } finally { setBusy(false); }
+            alert(t("Paramètres enregistrés."));
+        } catch (e) { alert(t(e.message)); } finally { setBusy(false); }
     };
-    const field = (label, el) => <label style={{ display: 'grid', gap: 4, fontWeight: 600, fontSize: '0.9rem' }}>{label}{el}</label>;
+    const field = (label, el) => <label style={{ display: 'grid', gap: 4, fontWeight: 600, fontSize: '0.9rem' }}>{t(label)}{el}</label>;
     return (
         <div style={{ display: 'grid', gap: '1.5rem', maxWidth: 820 }}>
             <div className="card" style={{ padding: '1.5rem' }}>
-                <h3 style={{ marginBottom: '1rem' }}>Offres et prix (par mois)</h3>
+                <h3 style={{ marginBottom: '1rem' }}>{t("Offres et prix (par mois)")}</h3>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem' }}>
-                    {data.plans.map((p) => field(`${p.name} (${s.currency})`, <input key={p.key} style={input} type="number" min="0" value={s.prices[p.key] ?? ''} onChange={(e) => set({ prices: { ...s.prices, [p.key]: e.target.value } })} />))}
+                    {data.plans.map((p) => field(`${t(p.name)} (${s.currency})`, <input key={p.key} style={input} type="number" min="0" value={s.prices[p.key] ?? ''} onChange={(e) => set({ prices: { ...s.prices, [p.key]: e.target.value } })} />))}
                 </div>
-                <p style={{ fontSize: '0.8rem', color: 'var(--glovo-gray)', marginTop: 8 }}>L’abonnement annuel offre automatiquement 2 mois.</p>
+                <p style={{ fontSize: '0.8rem', color: 'var(--glovo-gray)', marginTop: 8 }}>{t("L’abonnement annuel offre automatiquement 2 mois.")}</p>
             </div>
             <div className="card" style={{ padding: '1.5rem', display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: '1rem' }}>
                 {field('Essai gratuit (jours)', <input style={input} type="number" value={s.trialDays} onChange={(e) => set({ trialDays: e.target.value })} />)}
@@ -171,34 +232,36 @@ function SettingsTab() {
                 {field('Indicatif WhatsApp', <input style={input} value={s.countryCode} onChange={(e) => set({ countryCode: e.target.value })} />)}
             </div>
             <div className="card" style={{ padding: '1.5rem', display: 'grid', gap: '1rem' }}>
-                {field('Instructions de paiement (RIB, bénéficiaire…)', <textarea style={{ ...input, height: 110 }} value={s.paymentInstructions} onChange={(e) => set({ paymentInstructions: e.target.value })} placeholder={'Virement à : …\nRIB : …\nRéférence : nom du restaurant'} />)}
+                {field('Instructions de paiement (RIB, bénéficiaire…)', <textarea style={{ ...input, height: 110 }} value={s.paymentInstructions} onChange={(e) => set({ paymentInstructions: e.target.value })} placeholder={t("Virement à : …\nRIB : …\nRéférence : nom du restaurant")} />)}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1rem' }}>
                     {field('Téléphone de contact', <input style={input} value={s.contactPhone || ''} onChange={(e) => set({ contactPhone: e.target.value })} />)}
                     {field('E-mail de contact', <input style={input} value={s.contactEmail || ''} onChange={(e) => set({ contactEmail: e.target.value })} />)}
                 </div>
             </div>
             <div className="card" style={{ padding: '1.5rem' }}>
-                <h3 style={{ marginBottom: '0.8rem' }}>Services connectés</h3>
+                <h3 style={{ marginBottom: '0.8rem' }}>{t("Services connectés")}</h3>
                 {[['mail', 'E-mails automatiques (RESEND_API_KEY + MAIL_FROM)'], ['kiri', 'Scan 3D photogrammétrique — KIRI Engine (KIRI_API_KEY)'], ['meshy', 'Reconstruction 3D par IA — Meshy (MESHY_API_KEY)']].map(([k, l]) => (
                     <div key={k} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '0.3rem 0' }}>
-                        {data.services[k] ? <CheckCircle2 size={18} color="#16a34a" /> : <XCircle size={18} color="#9ca3af" />} {l}
+                        {data.services[k] ? <CheckCircle2 size={18} color="#16a34a" /> : <XCircle size={18} color="#9ca3af" />} {t(l)}
                     </div>
                 ))}
             </div>
-            <button className="btn-primary" disabled={busy} onClick={save} style={{ justifyContent: 'center' }}>{busy ? 'Enregistrement…' : 'Enregistrer les paramètres'}</button>
+            <button className="btn-primary" disabled={busy} onClick={save} style={{ justifyContent: 'center' }}>{busy ? t("Enregistrement…") : t("Enregistrer les paramètres")}</button>
+            <ResetCard />
         </div>
     );
 }
 
 function PaymentsTab({ onChanged }) {
+    const { t, tn } = useI18n();
     const [list, setList] = useState(null);
     const [version, setVersion] = useState(0);
-    useEffect(() => { api('/api/superadmin/payments').then(setList).catch((e) => alert(e.message)); }, [version]);
-    if (!list) return <p>Chargement…</p>;
+    useEffect(() => { api('/api/superadmin/payments').then(setList).catch((e) => alert(t(e.message))); }, [version]);
+    if (!list) return <p>{t("Chargement…")}</p>;
     const act = async (p, action) => {
         let note;
-        if (action === 'reject') { note = prompt('Motif du refus :'); if (note === null) return; }
-        try { await api(`/api/superadmin/payments/${p._id}`, 'PATCH', { action, note }); setVersion((v) => v + 1); onChanged(); } catch (e) { alert(e.message); }
+        if (action === 'reject') { note = prompt(t("Motif du refus :")); if (note === null) return; }
+        try { await api(`/api/superadmin/payments/${p._id}`, 'PATCH', { action, note }); setVersion((v) => v + 1); onChanged(); } catch (e) { alert(t(e.message)); }
     };
     const pending = list.filter((p) => p.status === 'pending');
     const done = list.filter((p) => p.status !== 'pending');
@@ -207,32 +270,32 @@ function PaymentsTab({ onChanged }) {
             <div style={{ flex: 1, minWidth: 220 }}>
                 <strong>{p.restaurant?.name || '—'}</strong>
                 <div style={{ fontSize: '0.85rem', color: 'var(--glovo-gray)' }}>
-                    {PLAN_NAMES[p.plan]} · {p.months ? `${p.months} mois` : ''}{p.days ? ` ${p.days} j` : ''} · {p.method} {p.reference ? `· réf. ${p.reference}` : ''} · {fmt(p.createdAt)}{p.declaredBy === 'admin' ? ' · saisi par l’admin' : ''}
+                    {t(PLAN_NAMES[p.plan])} · {p.months ? tn("{months} mois", p.months, { months: p.months }) : ''}{p.days ? ` ${tn('{days} j', p.days, { days: p.days })}` : ''} · {p.method} {p.reference ? t("· réf. {reference}", { reference: p.reference }) : ''} · {fmt(p.createdAt)}{p.declaredBy === 'admin' ? t(" · saisi par l’admin") : ''}
                 </div>
             </div>
             <strong style={{ fontSize: '1.1rem' }}>{p.amount} {p.currency}</strong>
-            {p.receiptUrl && <a href={p.receiptUrl} target="_blank" rel="noreferrer" style={btn('#f3f4f6', '#1a1a1a')}><FileText size={15} /> Justificatif</a>}
+            {p.receiptUrl && <a href={p.receiptUrl} target="_blank" rel="noreferrer" style={btn('#f3f4f6', '#1a1a1a')}><FileText size={15} /> {t("Justificatif")}</a>}
             {p.status === 'pending' ? (
                 <>
-                    <button onClick={() => act(p, 'validate')} style={btn('#16a34a')}><CheckCircle2 size={16} /> Valider</button>
-                    <button onClick={() => act(p, 'reject')} style={btn('#dc2626')}><XCircle size={16} /> Refuser</button>
+                    <button onClick={() => act(p, 'validate')} style={btn('#16a34a')}><CheckCircle2 size={16} /> {t("Valider")}</button>
+                    <button onClick={() => act(p, 'reject')} style={btn('#dc2626')}><XCircle size={16} /> {t("Refuser")}</button>
                 </>
             ) : (
-                <span style={chip(p.status === 'validated' ? SUB.active : SUB.expired)}>{p.status === 'validated' ? `Validé${p.periodEnd ? ` → ${fmt(p.periodEnd)}` : ''}` : 'Refusé'}</span>
+                <span style={chip(p.status === 'validated' ? SUB.active : SUB.expired)}>{p.status === 'validated' ? (p.periodEnd ? t("Validé → {date}", { date: fmt(p.periodEnd) }) : t("Validé")) : t("Refusé")}</span>
             )}
         </div>
     );
     return (
         <div style={{ display: 'grid', gap: '1.5rem' }}>
             <div>
-                <h3 style={{ marginBottom: '0.8rem' }}>À vérifier ({pending.length})</h3>
+                <h3 style={{ marginBottom: '0.8rem' }}>{t("À vérifier ({length})", { length: pending.length })}</h3>
                 <div style={{ display: 'grid', gap: '0.7rem' }}>
-                    {pending.length ? pending.map((p) => <Row key={p._id} p={p} />) : <div className="card" style={{ padding: '1.5rem', color: 'var(--glovo-gray)' }}>Aucun paiement en attente.</div>}
+                    {pending.length ? pending.map((p) => <Row key={p._id} p={p} />) : <div className="card" style={{ padding: '1.5rem', color: 'var(--glovo-gray)' }}>{t("Aucun paiement en attente.")}</div>}
                 </div>
             </div>
             {done.length > 0 && (
                 <div>
-                    <h3 style={{ marginBottom: '0.8rem' }}>Historique</h3>
+                    <h3 style={{ marginBottom: '0.8rem' }}>{t("Historique")}</h3>
                     <div style={{ display: 'grid', gap: '0.7rem' }}>{done.map((p) => <Row key={p._id} p={p} />)}</div>
                 </div>
             )}
@@ -241,6 +304,7 @@ function PaymentsTab({ onChanged }) {
 }
 
 export default function SuperAdminPage() {
+    const { t, tn } = useI18n();
     const [tab, setTab] = useState('requests');
     const [data, setData] = useState({ restaurants: [], orphans: 0, pendingPayments: 0 });
     const [loading, setLoading] = useState(true);
@@ -264,7 +328,7 @@ export default function SuperAdminPage() {
     const act = async (r, action) => {
         let note;
         if (action === 'reject' || action === 'suspend') {
-            note = prompt(action === 'reject' ? 'Motif du refus (optionnel) :' : 'Motif de la suspension (optionnel) :');
+            note = prompt(t(action === 'reject' ? 'Motif du refus (optionnel) :' : 'Motif de la suspension (optionnel) :'));
             if (note === null) return;
         }
         setBusy(r._id + action);
@@ -272,12 +336,12 @@ export default function SuperAdminPage() {
             const res = await api(`/api/superadmin/restaurants/${r._id}`, 'PATCH', { action, note });
             if (res.share) setShare({ share: res.share, restaurant: r });
             load();
-        } catch (e) { alert(e.message); } finally { setBusy(''); }
+        } catch (e) { alert(t(e.message)); } finally { setBusy(''); }
     };
 
     const remove = async (r) => {
-        if (!confirm(`Supprimer définitivement la demande « ${r.name} » et le compte du gérant ?`)) return;
-        try { await api(`/api/superadmin/restaurants/${r._id}`, 'DELETE'); load(); } catch (e) { alert(e.message); }
+        if (!confirm(t("Supprimer définitivement la demande « {name} » et le compte du gérant ?", { name: r.name }))) return;
+        try { await api(`/api/superadmin/restaurants/${r._id}`, 'DELETE'); load(); } catch (e) { alert(t(e.message)); }
     };
 
     const manage = async (r) => {
@@ -286,10 +350,10 @@ export default function SuperAdminPage() {
     };
 
     const maintenance = async (body, confirmText) => {
-        if (confirmText && !confirm(confirmText)) return;
+        if (confirmText && !confirm(t(confirmText))) return;
         setBusy('maintenance');
-        try { alert('Terminé : ' + JSON.stringify(await api('/api/superadmin/maintenance', 'POST', body))); load(); }
-        catch (e) { alert(e.message); } finally { setBusy(''); }
+        try { alert(t("Terminé : {n}", { n: JSON.stringify(await api('/api/superadmin/maintenance', 'POST', body)) })); load(); }
+        catch (e) { alert(t(e.message)); } finally { setBusy(''); }
     };
 
     const requests = data.restaurants.filter((r) => r.status === 'pending');
@@ -312,42 +376,42 @@ export default function SuperAdminPage() {
                 <div>
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
                         <strong style={{ fontSize: '1.1rem' }}>{r.name}</strong>
-                        <span style={chip(st)}>{st.label}</span>
-                        {r.status === 'approved' && sub && <span style={chip(SUB[sub.state])}><Crown size={10} style={{ verticalAlign: -1 }} /> {PLAN_NAMES[r.plan]} · {SUB[sub.state].label}{sub.state !== 'expired' ? ` · ${sub.daysLeft} j` : ''}</span>}
-                        {r.stats.pendingPayments > 0 && <span style={chip(SUB.grace)}>Paiement à vérifier</span>}
+                        <span style={chip(st)}>{t(st.label)}</span>
+                        {r.status === 'approved' && sub && <span style={chip(SUB[sub.state])}><Crown size={10} style={{ verticalAlign: -1 }} /> {t(PLAN_NAMES[r.plan])} · {t(SUB[sub.state].label)}{sub.state !== 'expired' ? ` · ${tn('{days} j', sub.daysLeft, { days: sub.daysLeft })}` : ''}</span>}
+                        {r.stats.pendingPayments > 0 && <span style={chip(SUB.grace)}>{t("Paiement à vérifier")}</span>}
                     </div>
                     <div style={{ fontSize: '0.85rem', color: 'var(--glovo-gray)' }}>{[r.cuisine, r.city, r.address].filter(Boolean).join(' · ') || '—'}</div>
                     {r.description && <p style={{ fontSize: '0.85rem', marginTop: 6 }}>{r.description}</p>}
                     <div style={{ fontSize: '0.85rem', marginTop: 8 }}><strong>{r.owner?.name}</strong> · {r.owner?.email} · {r.owner?.phone}</div>
                     <div style={{ fontSize: '0.75rem', color: 'var(--glovo-gray)', marginTop: 4 }}>
-                        Demande du {fmt(r.createdAt)}{r.reviewNote ? ` · Note : ${r.reviewNote}` : ''}{r.accessSentAt ? ` · Accès envoyé le ${fmt(r.accessSentAt)}` : ''}
+                        {t("Demande du {createdAt}", { createdAt: fmt(r.createdAt) })}{r.reviewNote ? t(" · Note : {reviewNote}", { reviewNote: r.reviewNote }) : ''}{r.accessSentAt ? t(" · Accès envoyé le {accessSentAt}", { accessSentAt: fmt(r.accessSentAt) }) : ''}
                     </div>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem', alignItems: 'flex-end' }}>
                     {r.status === 'approved' && (
                         <div style={{ display: 'flex', gap: '1rem', fontSize: '0.85rem', color: 'var(--glovo-gray)', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                             <span style={{ display: 'flex', gap: 4, alignItems: 'center' }}><UtensilsCrossed size={14} /> {r.stats.dishes}</span>
-                            <span style={{ display: 'flex', gap: 4, alignItems: 'center' }}><Box size={14} /> {r.stats.dishes3d} en 3D</span>
+                            <span style={{ display: 'flex', gap: 4, alignItems: 'center' }}><Box size={14} /> {t("{dishes3d} en 3D", { dishes3d: r.stats.dishes3d })}</span>
                             <span style={{ display: 'flex', gap: 4, alignItems: 'center' }}><ShoppingBag size={14} /> {r.stats.orders}</span>
-                            <a href={`/r/${r.slug}`} target="_blank" rel="noreferrer" style={{ display: 'flex', gap: 4, alignItems: 'center', fontWeight: 700, color: 'var(--glovo-dark)' }}><ExternalLink size={14} /> Menu</a>
+                            <a href={`/r/${r.slug}`} target="_blank" rel="noreferrer" style={{ display: 'flex', gap: 4, alignItems: 'center', fontWeight: 700, color: 'var(--glovo-dark)' }}><ExternalLink size={14} /> {t("Menu")}</a>
                         </div>
                     )}
                     <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', justifyContent: 'flex-end' }}>
                         {r.status === 'approved' && (
                             <>
-                                <button onClick={() => manage(r)} style={btn('var(--tabli-mint)', '#1a1a1a')}><LayoutDashboard size={16} /> Gérer</button>
-                                <button onClick={() => setManaging(r)} style={btn('#1a1a1a')}><Crown size={16} /> Abonnement & accès</button>
-                                <button disabled={!!busy} onClick={() => act(r, 'send-access')} style={btn('#f3f4f6', '#1a1a1a')}><Send size={16} /> Envoyer l’accès</button>
-                                <button disabled={!!busy} onClick={() => act(r, 'suspend')} style={btn('#4b5563')}><PauseCircle size={16} /> Suspendre</button>
+                                <button onClick={() => manage(r)} style={btn('var(--tabli-mint)', '#1a1a1a')}><LayoutDashboard size={16} /> {t("Gérer")}</button>
+                                <button onClick={() => setManaging(r)} style={btn('#1a1a1a')}><Crown size={16} /> {t("Abonnement & accès")}</button>
+                                <button disabled={!!busy} onClick={() => act(r, 'send-access')} style={btn('#f3f4f6', '#1a1a1a')}><Send size={16} /> {t("Envoyer l’accès")}</button>
+                                <button disabled={!!busy} onClick={() => act(r, 'suspend')} style={btn('#4b5563')}><PauseCircle size={16} /> {t("Suspendre")}</button>
                             </>
                         )}
                         {r.status !== 'approved' && (
                             <button disabled={!!busy} onClick={() => act(r, 'approve')} style={btn('#16a34a')}>
-                                {r.status === 'suspended' ? <PlayCircle size={16} /> : <CheckCircle2 size={16} />} {r.status === 'suspended' ? 'Réactiver' : 'Valider'}
+                                {r.status === 'suspended' ? <PlayCircle size={16} /> : <CheckCircle2 size={16} />} {r.status === 'suspended' ? t("Réactiver") : t("Valider")}
                             </button>
                         )}
-                        {r.status === 'pending' && <button disabled={!!busy} onClick={() => act(r, 'reject')} style={btn('#dc2626')}><XCircle size={16} /> Refuser</button>}
-                        {r.status !== 'approved' && <button onClick={() => remove(r)} style={btn('#f3f4f6', '#991b1b')} aria-label="Supprimer"><Trash2 size={16} /></button>}
+                        {r.status === 'pending' && <button disabled={!!busy} onClick={() => act(r, 'reject')} style={btn('#dc2626')}><XCircle size={16} /> {t("Refuser")}</button>}
+                        {r.status !== 'approved' && <button onClick={() => remove(r)} style={btn('#f3f4f6', '#991b1b')} aria-label={t("Supprimer")}><Trash2 size={16} /></button>}
                     </div>
                 </div>
             </div>
@@ -358,8 +422,8 @@ export default function SuperAdminPage() {
         <div className="admin-layout" style={{ display: 'flex', minHeight: '100vh', backgroundColor: '#f9fafb' }}>
             <aside className="admin-sidebar" style={{ width: '260px', backgroundColor: 'var(--glovo-dark)', color: 'white', padding: '2rem 1rem', display: 'flex', flexDirection: 'column' }}>
                 <div style={{ fontSize: '1.2rem', fontWeight: 900, color: 'var(--tabli-mint)', marginBottom: '3rem', padding: '0 1rem' }}>
-                    ADMIN PANEL
-                    <div style={{ fontSize: '0.75rem', color: '#9ca3af', fontWeight: 600, marginTop: 4 }}>Plateforme · tous les restaurants</div>
+                    {t("ADMIN PANEL")}
+                    <div style={{ fontSize: '0.75rem', color: '#9ca3af', fontWeight: 600, marginTop: 4 }}>{t("Plateforme · tous les restaurants")}</div>
                 </div>
                 <nav style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', flexGrow: 1 }}>
                     {NAV.map(([key, Icon, label, badge]) => (
@@ -367,23 +431,24 @@ export default function SuperAdminPage() {
                             display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', borderRadius: '0.5rem', fontWeight: 600,
                             color: tab === key ? 'var(--glovo-dark)' : 'white', backgroundColor: tab === key ? 'var(--tabli-mint)' : 'transparent',
                         }}>
-                            <Icon size={20} /> {label}
-                            {badge > 0 && <span style={{ marginLeft: 'auto', background: '#ef4444', color: 'white', borderRadius: '1rem', fontSize: '0.75rem', padding: '0 0.45rem', minWidth: 20, textAlign: 'center' }}>{badge}</span>}
+                            <Icon size={20} /> {t(label)}
+                            {badge > 0 && <span style={{ marginInlineStart: 'auto', background: '#ef4444', color: 'white', borderRadius: '1rem', fontSize: '0.75rem', padding: '0 0.45rem', minWidth: 20, textAlign: 'center' }}>{badge}</span>}
                         </button>
                     ))}
                 </nav>
+                <div className="sidebar-lang"><LanguageSwitcher tone="light" compact up /></div>
                 <button onClick={() => signOut({ callbackUrl: '/' })} style={{ display: 'flex', alignItems: 'center', gap: '1rem', padding: '1rem', color: '#9ca3af', marginTop: 'auto' }}>
-                    <LogOut size={20} /> Déconnexion
+                    <LogOut size={20} /> {t("Déconnexion")}
                 </button>
             </aside>
 
             <main className="admin-main" style={{ flexGrow: 1, padding: '2rem', minWidth: 0 }}>
                 <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem', gap: '1rem', flexWrap: 'wrap' }}>
                     <h1 style={{ fontSize: '1.8rem', fontWeight: 700 }}>
-                        {tab === 'requests' && 'Demandes de création de compte'}
-                        {tab === 'restaurants' && 'Restaurants'}
-                        {tab === 'payments' && 'Paiements des abonnements'}
-                        {tab === 'settings' && 'Paramètres de la plateforme'}
+                        {tab === 'requests' && t("Demandes de création de compte")}
+                        {tab === 'restaurants' && t("Restaurants")}
+                        {tab === 'payments' && t("Paiements des abonnements")}
+                        {tab === 'settings' && t("Paramètres de la plateforme")}
                     </h1>
                 </header>
 
@@ -396,19 +461,19 @@ export default function SuperAdminPage() {
                             ['Paiements à vérifier', data.pendingPayments, '#3b82f6'],
                         ].map(([label, value, color]) => (
                             <div key={label} className="card" style={{ padding: '1.2rem', borderTop: `4px solid ${color}` }}>
-                                <div style={{ fontSize: '0.8rem', color: 'var(--glovo-gray)', fontWeight: 600 }}>{label}</div>
+                                <div style={{ fontSize: '0.8rem', color: 'var(--glovo-gray)', fontWeight: 600 }}>{t(label)}</div>
                                 <div style={{ fontSize: '2rem', fontWeight: 900 }}>{value}</div>
                             </div>
                         ))}
                     </div>
                 )}
 
-                {loading ? <p>Chargement…</p> : (
+                {loading ? <p>{t("Chargement…")}</p> : (
                     <>
                         {tab === 'requests' && (
                             <div style={{ display: 'grid', gap: '1rem' }}>
                                 {requests.length ? requests.map((r) => <RestaurantCard key={r._id} r={r} />) : (
-                                    <div className="card" style={{ padding: '3rem', textAlign: 'center', color: 'var(--glovo-gray)' }}>Aucune demande en attente.</div>
+                                    <div className="card" style={{ padding: '3rem', textAlign: 'center', color: 'var(--glovo-gray)' }}>{t("Aucune demande en attente.")}</div>
                                 )}
                             </div>
                         )}
@@ -417,15 +482,15 @@ export default function SuperAdminPage() {
                             <>
                                 {data.orphans > 0 && (
                                     <div className="card" style={{ padding: '1.2rem', marginBottom: '1.5rem', borderLeft: '4px solid #f59e0b' }}>
-                                        <div style={{ fontWeight: 800, marginBottom: 4, display: 'flex', gap: 8, alignItems: 'center' }}><Wrench size={18} /> Données de l’ancienne version</div>
+                                        <div style={{ fontWeight: 800, marginBottom: 4, display: 'flex', gap: 8, alignItems: 'center' }}><Wrench size={18} /> {t("Données de l’ancienne version")}</div>
                                         <p style={{ fontSize: '0.9rem', color: 'var(--glovo-gray)', marginBottom: '0.8rem' }}>
-                                            {data.orphans} plats/commandes ont été créés avant la plateforme multi-restaurants. Rattachez-les à un restaurant validé :
+                                            {t("{orphans} plats/commandes ont été créés avant la plateforme multi-restaurants. Rattachez-les à un restaurant validé :", { orphans: data.orphans })}
                                         </p>
                                         <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                                             {approved.map((r) => (
-                                                <button key={r._id} disabled={busy === 'maintenance'} onClick={() => maintenance({ action: 'assign-orphans', restaurantId: r._id }, `Rattacher toutes les anciennes données à « ${r.name} » ?`)} style={btn('#f3f4f6', 'var(--glovo-dark)')}>{r.name}</button>
+                                                <button key={r._id} disabled={busy === 'maintenance'} onClick={() => maintenance({ action: 'assign-orphans', restaurantId: r._id }, t('Rattacher toutes les anciennes données à « {name} » ?', { name: r.name }))} style={btn('#f3f4f6', 'var(--glovo-dark)')}>{r.name}</button>
                                             ))}
-                                            {approved.length === 0 && <span style={{ fontSize: '0.85rem' }}>Validez d’abord un restaurant.</span>}
+                                            {approved.length === 0 && <span style={{ fontSize: '0.85rem' }}>{t("Validez d’abord un restaurant.")}</span>}
                                         </div>
                                     </div>
                                 )}
@@ -434,15 +499,15 @@ export default function SuperAdminPage() {
                                         <button key={key} onClick={() => setFilter(key)} style={{
                                             padding: '0.5rem 1rem', borderRadius: '2rem', fontWeight: 700, fontSize: '0.85rem', whiteSpace: 'nowrap',
                                             background: filter === key ? 'var(--glovo-dark)' : 'white', color: filter === key ? 'white' : 'var(--glovo-dark)', border: '1px solid #e5e7eb',
-                                        }}>{label}{key !== 'all' ? ` (${count(key)})` : ''}</button>
+                                        }}>{t(label)}{key !== 'all' ? ` (${count(key)})` : ''}</button>
                                     ))}
-                                    <button onClick={() => maintenance({ action: 'sync-indexes' })} disabled={busy === 'maintenance'} title="Reconstruit les index de la base" style={{ marginLeft: 'auto', color: 'var(--glovo-gray)', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.8rem' }}>
-                                        <Wrench size={14} /> Index
+                                    <button onClick={() => maintenance({ action: 'sync-indexes' })} disabled={busy === 'maintenance'} title={t("Reconstruit les index de la base")} style={{ marginInlineStart: 'auto', color: 'var(--glovo-gray)', display: 'flex', alignItems: 'center', gap: 4, fontSize: '0.8rem' }}>
+                                        <Wrench size={14} /> {t("Index")}
                                     </button>
                                 </div>
                                 <div style={{ display: 'grid', gap: '1rem' }}>
                                     {others.length ? others.map((r) => <RestaurantCard key={r._id} r={r} />) : (
-                                        <div className="card" style={{ padding: '3rem', textAlign: 'center', color: 'var(--glovo-gray)' }}>Aucun restaurant dans cette catégorie.</div>
+                                        <div className="card" style={{ padding: '3rem', textAlign: 'center', color: 'var(--glovo-gray)' }}>{t("Aucun restaurant dans cette catégorie.")}</div>
                                     )}
                                 </div>
                             </>
@@ -459,7 +524,7 @@ export default function SuperAdminPage() {
                 <ManageModal
                     restaurant={managing}
                     onClose={() => setManaging(null)}
-                    onSaved={(msg) => { setManaging(null); load(); if (msg) alert(msg); }}
+                    onSaved={(msg) => { setManaging(null); load(); if (msg) alert(t(msg)); }}
                 />
             )}
         </div>

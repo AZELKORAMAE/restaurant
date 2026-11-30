@@ -1,9 +1,11 @@
 "use client";
 import { useEffect, useRef, useState } from 'react';
 import { Smartphone } from 'lucide-react';
+import { useI18n } from '@/i18n/client';
 
 // All placements use metres in the session's local reference space.
 export default function FixedTableAR({ src }) {
+    const { t } = useI18n();
     const root = useRef(null);
     const sessionRef = useRef(null);
     const [message, setMessage] = useState('');
@@ -113,9 +115,9 @@ export default function FixedTableAR({ src }) {
         }
     }
     return <>
-        <button type="button" className="fixed-ar-start" onClick={start}><Smartphone size={18} /> Voir sur ma table</button>
+        <button type="button" className="fixed-ar-start" onClick={start}><Smartphone size={18} /> {t("Voir sur ma table")}</button>
         <div ref={root} className="fixed-ar-overlay">
-            {active && <button type="button" ref={el => { if (el) el.onbeforexrselect = event => event.preventDefault(); }} onClick={() => sessionRef.current?.end()}>Fermer</button>}
+            {active && <button type="button" ref={el => { if (el) el.onbeforexrselect = event => event.preventDefault(); }} onClick={() => sessionRef.current?.end()}>{t("Fermer")}</button>}
             {message && <p role="status">{message}</p>}
         </div>
     </>;

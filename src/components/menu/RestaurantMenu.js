@@ -5,8 +5,10 @@ import Header from '@/components/Header';
 import DishCard from '@/components/DishCard';
 import DishCustomizer from '@/components/DishCustomizer';
 import CartSidebar from '@/components/CartSidebar';
+import { useI18n } from '@/i18n/client';
 
 export default function RestaurantMenu({ slug }) {
+    const { t } = useI18n();
   const [restaurant, setRestaurant] = useState(null);
   const [notFound, setNotFound] = useState(false);
   const [tableNumber, setTableNumber] = useState(null);
@@ -73,9 +75,9 @@ export default function RestaurantMenu({ slug }) {
     return (
       <main style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '2rem', textAlign: 'center' }}>
         <div>
-          <h1 style={{ fontSize: '2rem', marginBottom: '1rem' }}>Menu introuvable</h1>
-          <p style={{ color: 'var(--glovo-gray)', marginBottom: '2rem' }}>Ce restaurant n’existe pas ou n’est pas encore en ligne.</p>
-          <a href="/scan" className="btn-primary" style={{ display: 'inline-flex' }}>Scanner un autre QR code</a>
+          <h1 style={{ fontSize: '2rem', marginBottom: '1rem' }}>{t("Menu introuvable")}</h1>
+          <p style={{ color: 'var(--glovo-gray)', marginBottom: '2rem' }}>{t("Ce restaurant n’existe pas ou n’est pas encore en ligne.")}</p>
+          <a href="/scan" className="btn-primary" style={{ display: 'inline-flex' }}>{t("Scanner un autre QR code")}</a>
         </div>
       </main>
     );
@@ -105,39 +107,39 @@ export default function RestaurantMenu({ slug }) {
 
       <section className="menu-cover" style={{ backgroundImage: `linear-gradient(90deg, rgba(14,42,29,.94), rgba(14,42,29,.45)), url("${restaurant?.coverImage || '/images/table-potagere.webp'}")` }}>
         <div className="container">
-          <h1>{restaurant?.name}</h1>
-          <p>{restaurant?.description || restaurant?.cuisine}</p>
+          <h1 dir="auto">{restaurant?.name}</h1>
+          <p dir="auto">{restaurant?.description || restaurant?.cuisine}</p>
           <div className="menu-details">
-            {tableNumber && <span>Table {tableNumber}</span>}
-            {dishes3d > 0 && <span>{dishes3d} plat{dishes3d > 1 ? 's' : ''} en 3D</span>}
+            {tableNumber && <span>{t("Table {tableNumber}", { tableNumber })}</span>}
+            {dishes3d > 0 && <span>{dishes3d > 1 ? t("{dishes3d} plats en 3D", { dishes3d }) : t("{dishes3d} plat en 3D", { dishes3d })}</span>}
           </div>
         </div>
       </section>
       <div className="container menu-body">
         {loading ? (
           <div style={{ textAlign: 'center', padding: '3rem 1rem', fontSize: '1.2rem', background: 'white', borderRadius: '3rem', boxShadow: '0 20px 40px rgba(0,0,0,0.05)' }}>
-            Chargement de votre expérience gastronomique...
+            {t("Chargement de votre expérience gastronomique...")}
           </div>
         ) : (
           <>
             {collections.length > 0 && (
-              <nav aria-label="Collections du menu" className="menu-collections">
-                <h2>Collections</h2>
+              <nav aria-label={t("Collections du menu")} className="menu-collections">
+                <h2>{t("Collections")}</h2>
                 <div className="collection-strip">
                   <button type="button" aria-pressed={!selectedCollection} onClick={() => setSelectedCollection(null)}>
                     <span className="collection-art"><Utensils aria-hidden="true" /></span>
-                    Tout le menu
+                    {t("Tout le menu")}
                   </button>
                   {collections.map(c => (
                     <button key={c._id} type="button" aria-pressed={selectedCollection?._id === c._id} onClick={() => setSelectedCollection(c)}>
                       <span className="collection-art">{c.image ? <img src={c.image} alt="" /> : <Utensils aria-hidden="true" />}</span>
-                      {c.name}{c.isActive === false && <small>Indisponible</small>}
+                      <bdi>{c.name}</bdi>{c.isActive === false && <small>{t("Indisponible")}</small>}
                     </button>
                   ))}
                 </div>
               </nav>
             )}
-            <h2 className="menu-result" aria-live="polite">{selectedCollection?.name || 'Tous les plats'} <small>({filteredDishes.length})</small></h2>
+            <h2 className="menu-result" aria-live="polite">{selectedCollection?.name || t("Tous les plats")} <small>({filteredDishes.length})</small></h2>
             <div className="dish-grid">
               {filteredDishes.map(dish => (
                 <DishCard
@@ -152,7 +154,7 @@ export default function RestaurantMenu({ slug }) {
 
             {filteredDishes.length === 0 && !loading && (
               <div style={{ textAlign: 'center', padding: '3rem 1rem', background: 'white', borderRadius: '2rem', boxShadow: '0 10px 30px rgba(0,0,0,0.05)' }}>
-                <p style={{ fontSize: '1.2rem', color: '#666' }}>Aucun plat disponible pour cette sélection.</p>
+                <p style={{ fontSize: '1.2rem', color: '#666' }}>{t("Aucun plat disponible pour cette sélection.")}</p>
               </div>
             )}
           </>

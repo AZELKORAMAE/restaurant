@@ -219,3 +219,24 @@ input, select, textarea { font-family: inherit; accent-color: var(--glovo-green)
 .dish-photo-full nav { display: flex; gap: 1rem; align-items: center; }
 .dish-photo-full button { background: white; color: #203e32; padding: .65rem .9rem; border-radius: 1rem; }
 .dish-photo-full button:disabled { opacity: .6; }
+
+/* ---------- Arabic (right to left) ---------- */
+html[dir="rtl"] {
+  --font-main: var(--font-tajawal), var(--font-outfit), sans-serif;
+  --font-serif: var(--font-amiri), var(--font-playfair), serif;
+}
+html[dir="rtl"] body { font-family: var(--font-main); }
+/* Letter spacing breaks Arabic joined letters */
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] h4,
+html[dir="rtl"] .eyebrow, html[dir="rtl"] .font-marker { letter-spacing: 0 !important; }
+html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3, html[dir="rtl"] h4 { line-height: 1.35; }
+html[dir="rtl"] .flip-rtl { transform: scaleX(-1); }
+@keyframes anim-pop-i18n { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.anim-pop { animation: anim-pop-i18n 0.25s ease both; }
+
+/* Language menu in the admin sidebars */
+.sidebar-lang { padding: 0.5rem 1rem; margin-top: auto; }
+.sidebar-lang + button { margin-top: 0 !important; }
+@media (max-width: 900px) {
+  .sidebar-lang { padding: 0; margin-top: 0; flex-shrink: 0; }
+}

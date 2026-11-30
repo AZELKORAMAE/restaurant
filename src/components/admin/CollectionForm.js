@@ -1,8 +1,10 @@
 "use client";
 import React, { useState } from 'react';
 import { X, Save, Upload } from 'lucide-react';
+import { useI18n } from '@/i18n/client';
 
 export default function CollectionForm({ onSave, onCancel, initialData = null }) {
+    const { t } = useI18n();
     const [formData, setFormData] = useState(initialData ? {
         name: initialData.name,
         isActive: initialData.isActive !== false,
@@ -39,10 +41,10 @@ export default function CollectionForm({ onSave, onCancel, initialData = null })
             if (json.success) {
                 setFormData(prev => ({ ...prev, image: json.data.url }));
             } else {
-                alert("Erreur d'upload : " + (json.error || "Serveur non disponible"));
+                alert(t("Erreur d'upload : {n}", { n: json.error || "Serveur non disponible" }));
             }
         } catch (err) {
-            alert("Erreur réseau lors de l'upload. Vérifiez votre connexion.");
+            alert(t("Erreur réseau lors de l'upload. Vérifiez votre connexion."));
         } finally {
             setUploading(false);
         }
@@ -51,7 +53,7 @@ export default function CollectionForm({ onSave, onCancel, initialData = null })
     const handleSubmit = (e) => {
         e.preventDefault();
         if (!formData.image) {
-            alert("Veuillez choisir une image ou une icône pour la collection");
+            alert(t("Veuillez choisir une image ou une icône pour la collection"));
             return;
         }
         onSave(formData);
@@ -81,25 +83,25 @@ export default function CollectionForm({ onSave, onCancel, initialData = null })
                 padding: '2rem'
             }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '2rem' }}>
-                    <h2 style={{ fontSize: '1.5rem', fontWeight: 700 }}>{initialData ? 'Modifier la Collection' : 'Nouvelle Collection'}</h2>
-                    <button aria-label="Fermer" onClick={onCancel}><X size={24} /></button>
+                    <h2 style={{ fontSize: '1.5rem', fontWeight: 700 }}>{initialData ? t("Modifier la Collection") : t("Nouvelle Collection")}</h2>
+                    <button aria-label={t("Fermer")} onClick={onCancel}><X size={24} /></button>
                 </div>
 
                 <form onSubmit={handleSubmit}>
                     <div style={{ marginBottom: '1.5rem' }}>
-                        <label htmlFor="collection-name" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600 }}>Nom de la Collection</label>
+                        <label htmlFor="collection-name" style={{ display: 'block', marginBottom: '0.4rem', fontWeight: 600 }}>{t("Nom de la Collection")}</label>
                         <input
                             id="collection-name" name="name" type="text"
                             required
                             value={formData.name}
                             onChange={(e) => setFormData(prev => ({ ...prev, name: e.target.value }))}
-                            placeholder="ex: Pizzas, Burgers..."
+                            placeholder={t("ex: Pizzas, Burgers...")}
                             style={{ width: '100%', padding: '0.8rem', borderRadius: '0.5rem', border: '1px solid #ddd' }}
                         />
                     </div>
 
                     <div style={{ marginBottom: '2rem' }}>
-                        <label style={{ display: 'block', marginBottom: '1rem', fontWeight: 600 }}>Image de la Collection</label>
+                        <label style={{ display: 'block', marginBottom: '1rem', fontWeight: 600 }}>{t("Image de la Collection")}</label>
 
                         {formData.image ? (
                             <div style={{ position: 'relative', height: '180px', borderRadius: '1rem', overflow: 'hidden', marginBottom: '1rem', border: '1px solid #eee' }}>
@@ -107,7 +109,7 @@ export default function CollectionForm({ onSave, onCancel, initialData = null })
                                 <div style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, background: 'linear-gradient(to bottom, rgba(0,0,0,0.3), transparent)', pointerEvents: 'none' }} />
                                 <button
                                     type="button"
-                                    aria-label="Retirer l’image" onClick={() => setFormData(prev => ({ ...prev, image: '' }))}
+                                    aria-label={t("Retirer l’image")} onClick={() => setFormData(prev => ({ ...prev, image: '' }))}
                                     style={{ position: 'absolute', top: '0.8rem', right: '0.8rem', background: 'white', borderRadius: '50%', padding: '0.4rem', boxShadow: '0 4px 12px rgba(0,0,0,0.15)', cursor: 'pointer' }}
                                 >
                                     <X size={18} color="#ef4444" />
@@ -153,7 +155,7 @@ export default function CollectionForm({ onSave, onCancel, initialData = null })
                                     transition: 'all 0.2s'
                                 }}>
                                     <Upload size={32} />
-                                    <span style={{ fontWeight: 600 }}>{uploading ? 'Upload en cours...' : 'Importer une photo'}</span>
+                                    <span style={{ fontWeight: 600 }}>{uploading ? t("Upload en cours...") : t("Importer une photo")}</span>
                                     <input type="file" className="file-picker" accept="image/*" onChange={handleFileUpload} disabled={uploading} />
                                 </label>
                             </div>
@@ -168,15 +170,15 @@ export default function CollectionForm({ onSave, onCancel, initialData = null })
                             onChange={(e) => setFormData(prev => ({ ...prev, isActive: e.target.checked }))}
                             style={{ width: '1.2rem', height: '1.2rem', cursor: 'pointer' }}
                         />
-                        <label htmlFor="collectionIsActive" style={{ fontWeight: 600, cursor: 'pointer' }}>Collection Active</label>
+                        <label htmlFor="collectionIsActive" style={{ fontWeight: 600, cursor: 'pointer' }}>{t("Collection Active")}</label>
                     </div>
 
                     <div style={{ display: 'flex', gap: '1rem' }}>
                         <button type="submit" className="btn-primary" style={{ flex: 1, justifyContent: 'center', padding: '1.2rem' }} disabled={uploading}>
-                            <Save size={20} /> {initialData ? 'Mettre à jour' : 'Créer la collection'}
+                            <Save size={20} /> {initialData ? t("Mettre à jour") : t("Créer la collection")}
                         </button>
                         <button type="button" onClick={onCancel} style={{ padding: '1.2rem', borderRadius: 'var(--radius-xl)', border: '1px solid #ddd' }}>
-                            Annuler
+                            {t("Annuler")}
                         </button>
                     </div>
                 </form>
