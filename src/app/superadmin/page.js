@@ -240,7 +240,7 @@ function SettingsTab() {
             </div>
             <div className="card" style={{ padding: '1.5rem' }}>
                 <h3 style={{ marginBottom: '0.8rem' }}>{t("Services connectés")}</h3>
-                {[['mail', 'E-mails automatiques (RESEND_API_KEY + MAIL_FROM)'], ['kiri', 'Scan 3D photogrammétrique — KIRI Engine (KIRI_API_KEY)'], ['meshy', 'Reconstruction 3D par IA — Meshy (MESHY_API_KEY)']].map(([k, l]) => (
+                {[['mail', 'E-mails automatiques (RESEND_API_KEY + MAIL_FROM)'], ['kiri', 'Scan 3D photogrammétrique — KIRI Engine (KIRI_API_KEY)'], ['meshy', 'Reconstruction 3D par IA — Meshy (MESHY_API_KEY)'], ['trellis', 'Photo → 3D par IA — Microsoft TRELLIS.2 via fal.ai (FAL_KEY)']].map(([k, l]) => (
                     <div key={k} style={{ display: 'flex', gap: 8, alignItems: 'center', padding: '0.3rem 0' }}>
                         {data.services[k] ? <CheckCircle2 size={18} color="#16a34a" /> : <XCircle size={18} color="#9ca3af" />} {t(l)}
                     </div>

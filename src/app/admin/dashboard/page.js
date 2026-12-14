@@ -13,6 +13,7 @@ import ExpenseForm from '@/components/admin/ExpenseForm';
 import { useRef } from 'react';
 import { useI18n, rich } from '@/i18n/client';
 import LanguageSwitcher from '@/components/LanguageSwitcher';
+import MenuTo3D from '@/components/admin/MenuTo3D';
 
 export default function AdminDashboard() {
     const { t } = useI18n();
@@ -916,6 +917,9 @@ export default function AdminDashboard() {
 
                 {activeTab === 'dishes' && !locked && (
                     <div>
+                        {features.trellis && access?.can3d && (
+                            <MenuTo3D dishes={dishes} onDishModel={(id, model3d) => setDishes((list) => list.map((d) => (d._id === id ? { ...d, model3d: { ...(d.model3d || {}), ...model3d } } : d)))} />
+                        )}
                         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '1.5rem' }}>
 
                             {dishes.map(dish => (

@@ -6,7 +6,7 @@ const Model3DSchema = new mongoose.Schema({
     // "scan" = real scan (photogrammetry or imported scanning-app file), "ai" = AI reconstruction,
     // "plate" = quick preview generated from the dish photo
     source: { type: String, enum: ['scan', 'ai', 'plate', null], default: null },
-    provider: { type: String, enum: ['kiri', 'meshy', null], default: null },
+    provider: { type: String, enum: ['kiri', 'meshy', 'trellis', null], default: null },
     glb: String,          // processed model shown to customers (real size, cleaned, optimised)
     originalGlb: String,  // untouched source, so the studio can always start over
     usdz: String,         // optional, iOS Quick Look (model-viewer generates one from the GLB otherwise)

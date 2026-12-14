@@ -8,6 +8,7 @@ import { uploadFile } from '@/lib/upload-client';
 import { useI18n, rich } from '@/i18n/client';
 
 const SOURCE_LABEL = { scan: 'Scan 3D réel', ai: 'Reconstruction IA', plate: 'Aperçu depuis la photo' };
+const sourceLabel = (m) => (m.source === 'ai' && m.provider === 'trellis' ? 'IA · TRELLIS.2' : SOURCE_LABEL[m.source] || 'Modèle prêt');
 
 const box = { padding: '1.5rem', background: '#f7f3ec', borderRadius: 'var(--radius-lg)', marginBottom: '2rem' };
 const card = { background: 'white', borderRadius: '0.9rem', padding: '1rem' };
@@ -129,6 +130,23 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
         }
     };
 
+    /** One photo → 3D with Microsoft TRELLIS.2 (runs on the platform's fal.ai account). */
+    const generateAI = async () => {
+        if (m.glb && !confirm(t("Remplacer le modèle 3D actuel par une génération IA ?"))) return;
+        setBusy('trellis');
+        try {
+            const json = await (await fetch(`/api/dishes/${dishId}/model3d`, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ provider: 'trellis', image: photo }),
+            })).json();
+            if (!json.success) throw new Error(json.error);
+            onChange({ ...m, ...json.data });
+        } catch (err) {
+            alert(t(err.message));
+        } finally {
+            setBusy('');
+        }
+    };
+
     const remove = () => {
         if (!confirm(t("Retirer le modèle 3D de ce plat ?"))) return;
         set({ glb: null, usdz: null, source: null, status: 'none', error: null, dimensions: null });
@@ -161,6 +179,11 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
         return (
             <section style={{ ...box, background: 'var(--accent-soft)' }}>
                 <h3 style={{ marginBottom: 12 }}>{t("Modèle 3D du plat")}</h3>
+                {features.trellis && (
+                    <p style={{ fontSize: '0.82rem', marginBottom: 10, display: 'flex', gap: 6, alignItems: 'center' }}>
+                        <Sparkles size={15} color="#42775b" /> {t("Enregistrez le plat : vous pourrez ensuite créer sa 3D en un clic depuis la photo (IA TRELLIS.2).")}
+                    </p>
+                )}
                 {filePicker}
                 {m.glb && <button type="button" disabled={!!busy} onClick={remove} style={btn()}>{t("Retirer le fichier")}</button>}
             </section>
@@ -173,7 +196,7 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
                 <h3 style={{ fontSize: '1rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
                     <Box size={18} /> {t("Plat en 3D & réalité augmentée")}
                 </h3>
-                {m.status === 'ready' && <span style={{ fontSize: '0.75rem', fontWeight: 800, background: '#dcfce7', color: '#166534', padding: '0.25rem 0.6rem', borderRadius: '1rem' }}>{t(SOURCE_LABEL[m.source] || 'Modèle prêt')}</span>}
+                {m.status === 'ready' && <span style={{ fontSize: '0.75rem', fontWeight: 800, background: '#dcfce7', color: '#166534', padding: '0.25rem 0.6rem', borderRadius: '1rem' }}>{t(sourceLabel(m))}</span>}
             </div>
 
             {m.status === 'ready' && m.glb && (
@@ -197,11 +220,11 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
                 <div style={{ ...card, display: 'flex', alignItems: 'center', gap: '0.8rem', marginBottom: '1rem' }}>
                     <Loader2 size={20} className="spin-slow" />
                     <div style={{ flex: 1 }}>
-                        <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{m.provider === 'kiri' ? t("Photogrammétrie en cours") : t("Reconstruction 3D en cours")}… {m.progress ? `${m.progress}%` : ''}</div>
+                        <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>{m.provider === 'kiri' ? t("Photogrammétrie en cours") : m.provider === 'trellis' ? t("Génération 3D par IA (TRELLIS.2) en cours") : t("Reconstruction 3D en cours")}… {m.progress ? `${m.progress}%` : ''}</div>
                         <div style={{ height: 6, background: '#eee', borderRadius: 3, marginTop: 6 }}>
                             <div style={{ height: '100%', width: `${m.progress || 3}%`, background: '#42775b', borderRadius: 3, transition: 'width 0.5s' }} />
                         </div>
-                        <div style={{ fontSize: '0.75rem', color: 'var(--glovo-gray)', marginTop: 4 }}>{m.provider === 'kiri' ? t("Comptez 10 à 30 minutes") : t("Comptez 2 à 5 minutes")}{t(". Vous pouvez fermer cette fenêtre, le résultat apparaîtra ici.")}</div>
+                        <div style={{ fontSize: '0.75rem', color: 'var(--glovo-gray)', marginTop: 4 }}>{m.provider === 'kiri' ? t("Comptez 10 à 30 minutes") : m.provider === 'trellis' ? t("Comptez 1 à 3 minutes") : t("Comptez 2 à 5 minutes")}{t(". Vous pouvez fermer cette fenêtre, le résultat apparaîtra ici.")}</div>
                     </div>
                 </div>
             )}
@@ -212,7 +235,7 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
                 </div>
             )}
 
-            {m.status === 'failed' && m.error && (
+            {m.error && (m.status === 'failed' || m.provider === 'trellis') && m.status !== 'processing' && (
                 <div style={{ padding: '0.8rem', background: '#fee2e2', color: '#991b1b', borderRadius: '0.8rem', fontSize: '0.85rem', marginBottom: '1rem' }}>{m.error}</div>
             )}
 
@@ -230,6 +253,24 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
             </div>
 
             <div style={{ display: 'grid', gap: '0.8rem' }}>
+                {/* One-click AI generation from the dish photo */}
+                {features.trellis && (
+                    <div style={{ ...card, background: 'linear-gradient(135deg,#203e32,#2f5a46)', color: 'white' }}>
+                        <div style={{ fontWeight: 800, fontSize: '0.95rem', marginBottom: 4, display: 'flex', alignItems: 'center', gap: 6 }}>
+                            <Sparkles size={17} color="#a9daba" /> {t("Créer la 3D en un clic depuis la photo")}
+                        </div>
+                        <p style={{ fontSize: '0.8rem', opacity: 0.85, marginBottom: '0.7rem' }}>
+                            {t("L’IA Microsoft TRELLIS.2 génère un modèle 3D texturé à partir de la photo principale du plat, en 1 à 3 minutes. Pour un meilleur résultat : plat entier, bien éclairé, vu de trois quarts.")}
+                        </p>
+                        <button type="button" onClick={generateAI} disabled={!!busy || m.status === 'processing' || !photo}
+                            style={{ ...btn('#a9daba', '#203e32'), border: 'none' }}>
+                            {busy === 'trellis' ? <Loader2 size={17} className="spin-slow" /> : <Wand2 size={17} />}
+                            {busy === 'trellis' ? t("Envoi de la photo…") : m.glb ? t("Régénérer avec l’IA") : t("Générer la 3D avec l’IA")}
+                        </button>
+                        {!photo && <p style={{ fontSize: '0.78rem', marginTop: 6, opacity: 0.85 }}>{t("Ajoutez d’abord une photo du plat.")}</p>}
+                    </div>
+                )}
+
                 {/* 1. Scan */}
                 <div style={card}>
                     <div style={{ fontWeight: 800, fontSize: '0.9rem', marginBottom: 4 }}>{t("① Scanner le plat avec la caméra")}</div>

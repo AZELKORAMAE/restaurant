@@ -4,6 +4,7 @@ import { PLANS } from '@/lib/plans';
 import { mailEnabled } from '@/lib/mailer';
 import { kiriEnabled } from '@/lib/kiri';
 import { meshyEnabled } from '@/lib/meshy';
+import { trellisEnabled } from '@/lib/trellis';
 
 export const GET = handler(async () => {
     await requireSuperAdmin();
@@ -11,7 +12,7 @@ export const GET = handler(async () => {
     return ok({
         settings: { ...s.toObject(), prices: planPrices(s) },
         plans: Object.entries(PLANS).map(([key, p]) => ({ key, name: p.name, perks: p.perks })),
-        services: { mail: mailEnabled(), kiri: kiriEnabled(), meshy: meshyEnabled() },
+        services: { mail: mailEnabled(), kiri: kiriEnabled(), meshy: meshyEnabled(), trellis: trellisEnabled() },
     });
 });
 

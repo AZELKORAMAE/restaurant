@@ -5,9 +5,14 @@ import { toGlb, QUALITY } from '@/lib/model-pipeline';
 import { assert3dAllowed } from '@/lib/dishes';
 import { kiriEnabled, startKiriScan, getKiriScan, downloadKiriScan, KIRI_MIN_PHOTOS } from '@/lib/kiri';
 import { meshyEnabled, startReconstruction, getReconstruction, spread } from '@/lib/meshy';
+import { trellisEnabled, startTrellis, getTrellis } from '@/lib/trellis';
 import Dish from '@/models/Dish';
 
 export const maxDuration = 60;
+
+// Tasks whose finished model is being downloaded and processed by this server: a second poll
+// arriving meanwhile (dish form + menu list) must not process the same model twice.
+const finishing = new Set();
 
 async function loadDish(params, restaurantId) {
     const { id } = await params;
@@ -23,26 +28,64 @@ async function readPhoto(url, i) {
     return f ? { buffer: f.buffer, contentType: f.contentType || 'image/jpeg', filename: `photo-${String(i + 1).padStart(3, '0')}.jpg` } : null;
 }
 
+/**
+ * The dish photo sent to TRELLIS.2: our own files go as a compact JPEG data URI (works on any host),
+ * other web addresses are passed as they are.
+ */
+async function trellisInput(url) {
+    const own = await readPhoto(url, 0);
+    if (own) {
+        const sharp = (await import('sharp')).default;
+        const jpeg = await sharp(own.buffer).rotate().resize(1024, 1024, { fit: 'inside', withoutEnlargement: true }).jpeg({ quality: 92 }).toBuffer();
+        return `data:image/jpeg;base64,${jpeg.toString('base64')}`;
+    }
+    return /^https:\/\//.test(url || '') ? url : null;
+}
+
 function setModel(dish, fields) {
     for (const [k, v] of Object.entries(fields)) dish.set(`model3d.${k}`, v);
     dish.set('model3d.updatedAt', new Date());
 }
 
 /**
- * Starts the automatic 3D reconstruction from the photos captured around the dish.
- *  - KIRI Engine photogrammetry (real scan, 20+ photos) when configured — best realism
- *  - Meshy AI reconstruction (up to 4 photos) otherwise
+ * Starts the automatic 3D reconstruction.
+ *  - { provider: 'trellis', image? }: Microsoft TRELLIS.2 from ONE photo of the dish (any plan with 3D)
+ *  - otherwise, from the photos captured around the dish (Premium):
+ *    KIRI Engine photogrammetry (real scan, 20+ photos) when configured — best realism,
+ *    Meshy AI reconstruction (up to 4 photos) otherwise
  */
 export const POST = handler(async (request, { params }) => {
     const { restaurantId, access } = await requireManager({ write: true });
     const dish = await loadDish(params, restaurantId);
+    const body = await request.json().catch(() => ({}));
+
+    if (body.provider === 'trellis') {
+        if (!trellisEnabled()) throw new HttpError(501, 'La génération 3D par IA (TRELLIS.2) n’est pas configurée sur la plateforme (clé FAL_KEY).');
+        if (!access.can3d) throw new HttpError(403, 'Les plats en 3D sont désactivés pour votre compte.', 'feature_disabled');
+        await assert3dAllowed(access, restaurantId, dish._id);
+        if (dish.model3d?.status === 'processing') throw new HttpError(409, 'Une génération 3D est déjà en cours pour ce plat.');
+        const allowed = [dish.image, ...(dish.images || []), ...(dish.model3d?.captureImages || [])].filter(Boolean);
+        const chosen = allowed.includes(body.image) ? body.image : dish.image || allowed[0];
+        const input = chosen && await trellisInput(chosen);
+        if (!input) throw new HttpError(400, 'Ajoutez d’abord une photo du plat.');
+        let taskId;
+        try {
+            taskId = await startTrellis(input);
+        } catch (e) {
+            const refused = e.status === 401 || e.status === 403;
+            throw new HttpError(502, refused ? 'Clé FAL_KEY refusée par fal.ai : vérifiez-la dans la configuration.' : e.message);
+        }
+        setModel(dish, { status: 'processing', provider: 'trellis', taskId, progress: 2, error: null });
+        await dish.save();
+        return ok(dish.model3d, 202);
+    }
+
     if (!access.canAutoScan) {
         throw new HttpError(403, 'Le scan 3D automatique est inclus dans l’offre Premium. Vous pouvez importer un scan GLB ou créer un aperçu.', 'plan_limit');
     }
     await assert3dAllowed(access, restaurantId, dish._id);
     if (dish.model3d?.status === 'processing') throw new HttpError(409, 'Une reconstruction est déjà en cours.');
 
-    const body = await request.json().catch(() => ({}));
     const photos = dish.model3d?.captureImages || [];
     const wantKiri = body.provider !== 'meshy' && kiriEnabled();
 
@@ -75,8 +118,17 @@ export const GET = handler(async (request, { params }) => {
     const dish = await loadDish(params, restaurantId);
     const m = dish.model3d || {};
     if (m.status !== 'processing' || !m.taskId) return ok(m);
-    const owner = user._id.toString();
+    if (finishing.has(m.taskId)) return ok(m);
+    finishing.add(m.taskId);
+    try {
+        return ok(await followTask(dish, m, user._id.toString()));
+    } finally {
+        finishing.delete(m.taskId);
+    }
+});
 
+/** Checks the provider; a finished model is downloaded and goes through the studio pipeline. */
+async function followTask(dish, m, owner) {
     let raw = null, failed = null, progress = m.progress || 0;
     if (m.provider === 'kiri' && kiriEnabled()) {
         const st = await getKiriScan(m.taskId);
@@ -92,6 +144,15 @@ export const GET = handler(async (request, { params }) => {
         } else if (t.status === 'FAILED' || t.status === 'CANCELED') {
             failed = t.error || 'La reconstruction a échoué. Reprenez des photos plus nettes, bien éclairées.';
         } else progress = t.progress;
+    } else if (m.provider === 'trellis' && trellisEnabled()) {
+        const t = await getTrellis(m.taskId);
+        if (t.status === 'done') {
+            const res = await fetch(t.glb, { cache: 'no-store' });
+            if (!res.ok) throw new HttpError(502, `Téléchargement du modèle impossible (${res.status}).`);
+            raw = Buffer.from(await res.arrayBuffer());
+        } else if (t.status === 'failed') {
+            failed = t.error || 'La génération 3D a échoué. Essayez avec une photo plus nette, le plat bien centré.';
+        } else progress = Math.min(95, progress + (t.status === 'queued' ? 2 : 9)); // fal gives no percentage
     }
 
     if (raw) {
@@ -105,13 +166,14 @@ export const GET = handler(async (request, { params }) => {
             usdz: null, poster: null, progress: 100, error: null,
         });
     } else if (failed) {
-        setModel(dish, { status: 'failed', error: failed });
+        // A regeneration that fails keeps the model the customers already see.
+        setModel(dish, m.glb ? { status: 'ready', error: failed, taskId: null } : { status: 'failed', error: failed });
     } else {
         setModel(dish, { progress });
     }
     await dish.save();
-    return ok(dish.model3d);
-});
+    return dish.model3d;
+}
 
 /**
  * Studio: re-processes the ORIGINAL model with the given settings (non-destructive).
@@ -142,7 +204,7 @@ export const PUT = handler(async (request, { params }) => {
     const previousGlb = m.glb;
     const p = await processStoredModel(source, { rotation, reference: { ...reference, fallbackCm: m.realDiameterCm || 26 }, crop, quality }, { owner, name: dish.name });
     setModel(dish, {
-        glb: p.glb, originalGlb: source, dimensions: p.dimensions, triangles: p.triangles,
+        error: null, glb: p.glb, originalGlb: source, dimensions: p.dimensions, triangles: p.triangles,
         reference, rotation, crop, quality, realDiameterCm: p.dimensions.widthCm, poster: null, usdz: null,
     });
     await dish.save();
