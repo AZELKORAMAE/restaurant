@@ -130,7 +130,7 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
         }
     };
 
-    /** One photo → 3D with Microsoft TRELLIS.2 (runs on the platform's fal.ai account). */
+    /** One photo → 3D with Microsoft TRELLIS.2 (platform's fal.ai account, or the free Hugging Face demo). */
     const generateAI = async () => {
         if (m.glb && !confirm(t("Remplacer le modèle 3D actuel par une génération IA ?"))) return;
         setBusy('trellis');
@@ -236,7 +236,7 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
             )}
 
             {m.error && (m.status === 'failed' || m.provider === 'trellis') && m.status !== 'processing' && (
-                <div style={{ padding: '0.8rem', background: '#fee2e2', color: '#991b1b', borderRadius: '0.8rem', fontSize: '0.85rem', marginBottom: '1rem' }}>{m.error}</div>
+                <div style={{ padding: '0.8rem', background: '#fee2e2', color: '#991b1b', borderRadius: '0.8rem', fontSize: '0.85rem', marginBottom: '1rem' }}>{t(m.error)}</div>
             )}
 
             {/* Guide */}
@@ -268,6 +268,7 @@ export default function Model3DPanel({ dishId, model3d = {}, photo, onChange, on
                             {busy === 'trellis' ? t("Envoi de la photo…") : m.glb ? t("Régénérer avec l’IA") : t("Générer la 3D avec l’IA")}
                         </button>
                         {!photo && <p style={{ fontSize: '0.78rem', marginTop: 6, opacity: 0.85 }}>{t("Ajoutez d’abord une photo du plat.")}</p>}
+                        {features.trellis === 'hf' && <p style={{ fontSize: '0.75rem', marginTop: 6, opacity: 0.75 }}>{t("Mode gratuit (démo Hugging Face) : quelques plats par jour, un à la fois.")}</p>}
                     </div>
                 )}
 

@@ -912,7 +912,6 @@
  "{months} mois|one": "1 month",
  "{days} j|one": "1 d",
  "{amount} {currency} — {duration} — déclaré le {createdAt}. Votre abonnement sera prolongé dès validation.": "{amount} {currency} — {duration} — declared on {createdAt}. Your subscription will be extended once approved.",
- "La génération 3D par IA (TRELLIS.2) n’est pas configurée sur la plateforme (clé FAL_KEY).": "AI 3D generation (TRELLIS.2) is not set up on the platform (FAL_KEY key).",
  "Une génération 3D est déjà en cours pour ce plat.": "A 3D generation is already running for this dish.",
  "Ajoutez d’abord une photo du plat.": "Add a photo of the dish first.",
  "Photo → 3D par IA — Microsoft TRELLIS.2 via fal.ai (FAL_KEY)": "Photo → 3D by AI — Microsoft TRELLIS.2 via fal.ai (FAL_KEY)",
@@ -935,7 +934,17 @@
  "Générer la 3D avec l’IA": "Generate the 3D with AI",
  "TRELLIS.2 : aucune tâche créée.": "TRELLIS.2: no task was created.",
  "IA · TRELLIS.2": "AI · TRELLIS.2",
- "Clé FAL_KEY refusée par fal.ai : vérifiez-la dans la configuration.": "FAL_KEY key rejected by fal.ai: check it in the configuration.",
+ "Clé FAL_KEY refusée par fal.ai : vérifiez-la dans la configuration.": "FAL_KEY rejected by fal.ai: check it in the configuration.",
  "La génération 3D a échoué. Essayez avec une photo plus nette, le plat bien centré.": "3D generation failed. Try a sharper photo with the dish well centred.",
- "TRELLIS.2 n’a renvoyé aucun modèle.": "TRELLIS.2 returned no model."
+ "TRELLIS.2 n’a renvoyé aucun modèle.": "TRELLIS.2 returned no model.",
+ "La génération 3D par IA (TRELLIS.2) n’est pas configurée sur la plateforme (clé FAL_KEY ou HF_TOKEN).": "AI 3D generation (TRELLIS.2) is not set up on the platform (FAL_KEY or HF_TOKEN key).",
+ "Jeton HF_TOKEN refusé par Hugging Face : vérifiez-le dans la configuration.": "HF_TOKEN rejected by Hugging Face: check it in the configuration.",
+ "La démo gratuite TRELLIS.2 n’a pas pu générer ce plat. Réessayez dans quelques minutes.": "The free TRELLIS.2 demo could not generate this dish. Try again in a few minutes.",
+ "La démo gratuite TRELLIS.2 est trop chargée en ce moment (délai dépassé). Réessayez plus tard.": "The free TRELLIS.2 demo is too busy right now (timed out). Try again later.",
+ "Quota gratuit Hugging Face du jour atteint. Réessayez plus tard, ou activez fal.ai (FAL_KEY) pour générer sans limite.": "Today's free Hugging Face quota is used up. Try again later, or enable fal.ai (FAL_KEY) to generate without limits.",
+ "La génération 3D n’a pas abouti à temps. Réessayez.": "The 3D generation did not finish in time. Try again.",
+ "Mode gratuit (démo Hugging Face) : quelques plats par jour, un à la fois.": "Free mode (Hugging Face demo): a few dishes a day, one at a time.",
+ "{n} autres plats attendent leur tour.": "{n} more dishes are waiting their turn.",
+ "1 autre plat attend son tour.": "1 more dish is waiting its turn.",
+ "Photo → 3D par IA — Microsoft TRELLIS.2, démo gratuite Hugging Face (HF_TOKEN, quelques plats par jour)": "Photo → 3D by AI — Microsoft TRELLIS.2, free Hugging Face demo (HF_TOKEN, a few dishes a day)"
 }

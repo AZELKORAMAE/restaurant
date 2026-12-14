@@ -3,7 +3,7 @@ import { slugify } from '@/lib/slug';
 import Restaurant from '@/models/Restaurant';
 import { kiriEnabled, KIRI_MIN_PHOTOS } from '@/lib/kiri';
 import { meshyEnabled } from '@/lib/meshy';
-import { trellisEnabled } from '@/lib/trellis';
+import { trellisBackend } from '@/lib/trellis';
 
 const EDITABLE = ['name', 'description', 'cuisine', 'address', 'city', 'phone', 'logo', 'coverImage', 'currency', 'acceptsOrders'];
 
@@ -20,8 +20,8 @@ export const GET = handler(async () => {
             autoScan: Boolean(kiriEnabled() || meshyEnabled()),
             photogrammetry: kiriEnabled(),
             minScanPhotos: kiriEnabled() ? KIRI_MIN_PHOTOS : 4,
-            // One photo → 3D with Microsoft TRELLIS.2 (every plan with 3D)
-            trellis: trellisEnabled(),
+            // One photo → 3D with Microsoft TRELLIS.2 (every plan with 3D): 'fal' (paid) or 'hf' (free demo, one dish at a time)
+            trellis: trellisBackend(),
         },
     });
 });
